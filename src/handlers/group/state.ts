@@ -96,16 +96,18 @@ async function loadLeaderboard(ctx: BotContext, conditions: Conditions, requeste
   return { total, pages, page, rows };
 }
 
-function buildStateText(
-  ctx: BotContext,
-  groupName: string,
-  totals: Totals,
-  rankedCount: number,
-  rows: RankedRow[],
-  page: number,
-  pages: number,
-  resetAt?: Date | null,
-): string {
+interface StateTextOptions {
+  groupName: string;
+  totals: Totals;
+  rankedCount: number;
+  rows: RankedRow[];
+  page: number;
+  pages: number;
+  resetAt?: Date | null;
+}
+
+function buildStateText(ctx: BotContext, options: StateTextOptions): string {
+  const { groupName, totals, rankedCount, rows, page, pages, resetAt } = options;
   const summary = [
     ctx.t("cmd_state_participants", { count: totals.participants }),
     ctx.t("cmd_state_clown_points", { count: totals.clownPoints }),
@@ -151,16 +153,15 @@ async function renderState(
     loadTotals(ctx, conditions),
     loadLeaderboard(ctx, conditions, requestedPage),
   ]);
-  const text = buildStateText(
-    ctx,
-    ctx.chat.title ?? ctx.t("cmd_state_unnamed_group"),
+  const text = buildStateText(ctx, {
+    groupName: ctx.chat.title ?? ctx.t("cmd_state_unnamed_group"),
     totals,
-    leaderboard.total,
-    leaderboard.rows,
-    leaderboard.page,
-    leaderboard.pages,
-    group?.resetAt,
-  );
+    rankedCount: leaderboard.total,
+    rows: leaderboard.rows,
+    page: leaderboard.page,
+    pages: leaderboard.pages,
+    resetAt: group?.resetAt,
+  });
   const replyMarkup = stateKeyboard(ctx, leaderboard.page, leaderboard.pages);
 
   if (message) {
