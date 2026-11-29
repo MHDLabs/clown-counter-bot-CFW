@@ -11,7 +11,7 @@ const ROWS_PER_PAGE = 15;
 const MAX_PAGE = 100_000;
 
 export function parseStatePage(input: string): number | null {
-  if (!/^\\d{1,6}$/.test(input)) return null;
+  if (!/^\d{1,6}$/.test(input)) return null;
   const page = Number(input);
   return Number.isSafeInteger(page) && page <= MAX_PAGE ? page : null;
 }
@@ -20,13 +20,13 @@ export function rankDecoration(rank: number): string {
   if (rank === 1) return "👑 🥇";
   if (rank === 2) return "🥈";
   if (rank === 3) return "🥉";
-  return `#${rank}`;
+  return \`#\${rank}\`;
 }
 
 function stateKeyboard(ctx: BotContext, page: number, pages: number): InlineKeyboard {
   const keyboard = new InlineKeyboard();
-  if (page > 0) keyboard.text(ctx.t("cmd_state_previous"), `state:page:${page - 1}`);
-  if (page + 1 < pages) keyboard.text(ctx.t("cmd_state_next"), `state:page:${page + 1}`);
+  if (page > 0) keyboard.text(ctx.t("cmd_state_previous"), \`state:page:\${page - 1}\`);
+  if (page + 1 < pages) keyboard.text(ctx.t("cmd_state_next"), \`state:page:\${page + 1}\`);
   if (page > 0 || page + 1 < pages) keyboard.row();
   keyboard.text(ctx.t("panel_close"), "panel:close");
   return keyboard;
@@ -50,10 +50,10 @@ async function renderState(
 
   const [totals] = await ctx.db
     .select({
-      members: sql<number>`count(distinct ${schema.clownVotes.clownId})`,
-      clownPoints: sql<number>`coalesce(sum(case when ${schema.clownVotes.quantity} > 0 then ${schema.clownVotes.quantity} else 0 end), 0)`,
-      unclownPoints: sql<number>`coalesce(-sum(case when ${schema.clownVotes.quantity} < 0 then ${schema.clownVotes.quantity} else 0 end), 0)`,
-      net: sql<number>`coalesce(sum(${schema.clownVotes.quantity}), 0)`,
+      participants: sql<number>\`count(distinct \${schema.clownVotes.clownId})\`,
+      clownPoints: sql<number>\`coalesce(sum(case when \${schema.clownVotes.quantity} > 0 then \${schema.clownVotes.quantity} else 0 end), 0)\`,
+      unclownPoints: sql<number>\`coalesce(-sum(case when \${schema.clownVotes.quantity} < 0 then \${schema.clownVotes.quantity} else 0 end), 0)\`,
+      net: sql<number>\`coalesce(sum(\${schema.clownVotes.quantity}), 0)\`,
     })
     .from(schema.clownVotes)
     .where(and(...conditions));
@@ -63,7 +63,7 @@ async function renderState(
     .from(schema.clownVotes)
     .where(and(...conditions))
     .groupBy(schema.clownVotes.clownId)
-    .having(sql`sum(${schema.clownVotes.quantity}) > 0`)
+    .having(sql\`sum(\${schema.clownVotes.quantity}) > 0\`)
     .as("state_ranked_members");
 
   const [countRow] = await ctx.db.select({ total: count() }).from(rankedMembers);
@@ -75,19 +75,19 @@ async function renderState(
     .select({
       id: schema.clownVotes.clownId,
       name: schema.users.name,
-      score: sql<number>`sum(${schema.clownVotes.quantity})`,
+      score: sql<number>\`sum(\${schema.clownVotes.quantity})\`,
     })
     .from(schema.clownVotes)
     .innerJoin(schema.users, eq(schema.users.id, schema.clownVotes.clownId))
     .where(and(...conditions))
     .groupBy(schema.clownVotes.clownId, schema.users.name)
-    .having(sql`sum(${schema.clownVotes.quantity}) > 0`)
-    .orderBy(desc(sql`sum(${schema.clownVotes.quantity})`), asc(schema.clownVotes.clownId))
+    .having(sql\`sum(\${schema.clownVotes.quantity}) > 0\`)
+    .orderBy(desc(sql\`sum(\${schema.clownVotes.quantity})\`), asc(schema.clownVotes.clownId))
     .limit(ROWS_PER_PAGE)
     .offset(page * ROWS_PER_PAGE);
 
   const summary = [
-    ctx.t("cmd_state_members", { count: totals?.members ?? 0 }),
+    ctx.t("cmd_state_participants", { count: totals?.participants ?? 0 }),
     ctx.t("cmd_state_clown_points", { count: totals?.clownPoints ?? 0 }),
     ctx.t("cmd_state_unclown_points", { count: totals?.unclownPoints ?? 0 }),
     ctx.t("cmd_state_net", { score: totals?.net ?? 0 }),
@@ -104,14 +104,14 @@ async function renderState(
   );
 
   const text = [
-    ctx.t("cmd_state_title"),
+    ctx.t("cmd_state_title", { name: ctx.chat.title ?? ctx.t("cmd_state_unnamed_group") }),
     "",
     ...summary,
     "",
     ctx.t("cmd_state_leaderboard"),
     ...(ranking.length ? ranking : [ctx.t("cmd_state_empty")]),
     ...(pages > 1 ? ["", ctx.t("cmd_state_page", { current: page + 1, total: pages })] : []),
-  ].join("\\n");
+  ].join("\n");
   const replyMarkup = stateKeyboard(ctx, page, pages);
 
   if (message) {
@@ -134,7 +134,7 @@ async function statePageCallback(ctx: BotContext) {
   const callback = ctx.callbackQuery;
   if (!callback?.message || !ctx.chat || (ctx.chat.type !== "group" && ctx.chat.type !== "supergroup")) return;
 
-  const match = /^state:page:(\\d{1,6})$/.exec(callback.data ?? "");
+  const match = /^state:page:(\d{1,6})$/.exec(callback.data ?? "");
   if (!match?.[1]) return;
   const page = parseStatePage(match[1]);
   await ctx.answerCallbackQuery();
@@ -155,5 +155,5 @@ export const stateHandler: CommandHandler = {
 };
 
 export const stateCallbacks: CallbackQueryHandler[] = [
-  { kind: "callback_query", data: /^state:page:(\\d{1,6})$/, handler: statePageCallback },
+  { kind: "callback_query", data: /^state:page:(\d{1,6})$/, handler: statePageCallback },
 ];
