@@ -145,7 +145,7 @@ help_vote_footer = Every vote must be sent as a reply to the target member's mes
 
 help_group_heading = Group statistics
 
-help_stats = /stats — show this group's score table.
+help_stats = /state — show this group's status, totals, and ranked leaderboard with medals. /stats — show the basic score table.
 
 help_clown_of_day = /clownoftheday — randomly choose the clown of the day once per Tehran calendar day and add 5–20 votes.
 
@@ -384,3 +384,20 @@ triggers_cleared = 🧹 All GIF and sticker triggers were removed.
 triggers_clear_cancelled = No triggers were removed.
 
 panel_close = ✖ Close
+
+
+# Group state and ranked leaderboard
+cmd_state_title = 📊 Group status: { $name }
+cmd_state_unnamed_group = Group
+cmd_state_participants = 👥 Members recorded in this period: { $count }
+cmd_state_clown_points = 🤡 Total clown points added: { $count }
+cmd_state_unclown_points = 😇 Total points removed: { $count }
+cmd_state_net = ⚖️ Group net score: { $score }
+cmd_state_ranked = 🏆 Members with a positive net score: { $count }
+cmd_state_since = 🕐 Current period started: { $date }
+cmd_state_leaderboard = 🏆 Group clown leaderboard
+cmd_state_rank_line = { $rank } { $name } — { $score } points
+cmd_state_empty = Nobody has a positive net score yet. Make the first clown! 🤡
+cmd_state_page = Page { $current } of { $total }
+cmd_state_previous = Previous
+cmd_state_next = Next

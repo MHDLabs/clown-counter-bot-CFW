@@ -247,7 +247,7 @@ help_vote_footer = هر رأی باید در پاسخ به پیام عضو هد�
 
 help_group_heading = آمار گروه
 
-help_stats = /stats — نمایش جدول امتیازهای همین گروه.
+help_stats = /state — نمایش وضعیت، آمار کامل و رتبه‌بندی همین گروه با تاج و مدال. /stats — جدول سادهٔ امتیازها.
 
 help_clown_of_day = /clownoftheday — انتخاب تصادفی دلقک روز؛ روزی یک‌بار بر اساس تقویم تهران و با ۵ تا ۲۰ رأی اضافه.
 
@@ -426,3 +426,20 @@ whitelist_button_channel = 📢 کانال سازنده
 
 
 panel_close = ✖ بستن
+
+
+# Group state and ranked leaderboard
+cmd_state_title = 📊 وضعیت گروه { $name }
+cmd_state_unnamed_group = گروه
+cmd_state_participants = 👥 اعضای ثبت‌شده در آمار این دوره: { $count }
+cmd_state_clown_points = 🤡 مجموع امتیازهای دلقکی: { $count }
+cmd_state_unclown_points = 😇 مجموع امتیازهای کم‌شده: { $count }
+cmd_state_net = ⚖️ امتیاز خالص کل گروه: { $score }
+cmd_state_ranked = 🏆 تعداد دلقک‌های دارای امتیاز مثبت: { $count }
+cmd_state_since = 🕐 شروع دورهٔ فعلی: { $date }
+cmd_state_leaderboard = 🏆 رتبه‌بندی دلقک‌های گروه
+cmd_state_rank_line = { $rank } { $name } — { $score } امتیاز
+cmd_state_empty = هنوز کسی امتیاز خالص مثبت ندارد. اولین دلقک گروه را بسازید! 🤡
+cmd_state_page = صفحهٔ { $current } از { $total }
+cmd_state_previous = قبلی
+cmd_state_next = بعدی

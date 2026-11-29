@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 
 import type { CommandHandler } from "@/handlers";
 import type { BotContext } from "@/lib/bot";
@@ -9,18 +9,31 @@ import { dayBoundsInTimeZone } from "@/lib/date";
 const MIN_QUANTITY = 5;
 const MAX_QUANTITY = 20;
 
+export function clownOfTheDayCandidateCondition() {
+  return sql`sum(${schema.clownVotes.quantity}) > 0`;
+}
+
 async function clownOfTheDay(ctx: BotContext) {
   const { message } = ctx;
   if (!message) return;
 
   const groupId = message.chat.id;
 
-  // Candidates are members who have received at least one clown vote in this group.
+  const group = await ctx.db.query.groups.findFirst({
+    columns: { resetAt: true },
+    where: (fields, operators) => operators.eq(fields.id, String(groupId)),
+  });
+  const conditions = [eq(schema.clownVotes.groupId, String(groupId))];
+  if (group?.resetAt) conditions.push(gte(schema.clownVotes.votedAt, group.resetAt));
+
+  // Only current-period members with a positive net score are eligible.
   const rows = await ctx.db
-    .selectDistinct({ id: schema.users.id, name: schema.users.name })
+    .select({ id: schema.users.id, name: schema.users.name })
     .from(schema.clownVotes)
     .innerJoin(schema.users, eq(schema.users.id, schema.clownVotes.clownId))
-    .where(eq(schema.clownVotes.groupId, String(groupId)));
+    .where(and(...conditions))
+    .groupBy(schema.clownVotes.clownId, schema.users.id, schema.users.name)
+    .having(clownOfTheDayCandidateCondition());
 
   if (rows.length === 0) {
     return await ctx.richReply(ctx.t("cmd_clown_of_the_day_no_users"), {

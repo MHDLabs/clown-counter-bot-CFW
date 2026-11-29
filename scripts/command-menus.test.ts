@@ -25,6 +25,7 @@ describe("Telegram command menus", () => {
       "help",
       "clown",
       "unclown",
+      "state",
       "stats",
       "mystats",
       "clownoftheday",

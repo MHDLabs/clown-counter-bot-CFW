@@ -23,6 +23,7 @@ export const commandMenus = {
     { command: "help", description: "Detailed usage guide" },
     { command: "clown", description: "Vote clown for replied member" },
     { command: "unclown", description: "Lower clown score of replied member" },
+    { command: "state", description: "Show group status and ranked clown leaderboard" },
     { command: "stats", description: "Show group statistics" },
     { command: "mystats", description: "Show personal group statistics" },
     { command: "clownoftheday", description: "Choose clown of the day" },

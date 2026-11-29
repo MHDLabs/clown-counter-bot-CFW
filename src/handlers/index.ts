@@ -14,6 +14,7 @@ import { clownOfTheDayHandler } from "./group/clownoftheday";
 import { migrateGroupHandler } from "./group/migrate";
 import { personalStatsHandler } from "./group/mystats";
 import { statsCallbacks, statsHandler } from "./group/stats";
+import { stateCallbacks, stateHandler } from "./group/state";
 import { helpCallbacks, helpHandler } from "./static/help";
 import { languageCallbacks, languageHandler } from "./static/language";
 import { privacyHandler } from "./static/privacy";
@@ -78,6 +79,8 @@ export const handlers: Handler[] = [
   migrateGroupHandler,
   statsHandler,
   ...statsCallbacks,
+  stateHandler,
+  ...stateCallbacks,
   personalStatsHandler,
   clownOfTheDayHandler,
 
