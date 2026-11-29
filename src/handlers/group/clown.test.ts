@@ -100,7 +100,6 @@ describe("clown cooldown escalation", () => {
   });
 });
 
-
 function createVoteContext(call: "clown" | "unclown") {
   const voter = { id: 101, is_bot: false, first_name: "Voter" };
   const clown = { id: 202, is_bot: false, first_name: "Target" };
@@ -155,7 +154,7 @@ describe("group clown voting", () => {
   it("records a negative vote for the replied-to member", async () => {
     const { ctx, run, richReply } = createVoteContext("unclown");
 
-    await (await import("./clown")).clownMessageHandler.handler(ctx);
+    await clownMessageHandler.handler(ctx);
 
     expect(run).toHaveBeenCalledOnce();
     expect(richReply).toHaveBeenCalledWith(
