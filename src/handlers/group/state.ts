@@ -103,7 +103,7 @@ interface StateTextOptions {
   rows: RankedRow[];
   page: number;
   pages: number;
-  resetAt?: Date | null;
+  resetAt?: Date | null | undefined;
 }
 
 function buildStateText(ctx: BotContext, options: StateTextOptions): string {
