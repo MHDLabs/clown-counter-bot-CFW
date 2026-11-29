@@ -1,4 +1,4 @@
-import { and, eq, gt, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import type { CommandHandler } from "@/handlers";
 import type { BotContext } from "@/lib/bot";
@@ -9,8 +9,8 @@ import { dayBoundsInTimeZone } from "@/lib/date";
 const MIN_QUANTITY = 5;
 const MAX_QUANTITY = 20;
 
-export function clownOfTheDayCandidateCondition(groupId: string) {
-  return and(eq(schema.clownVotes.groupId, groupId), gt(schema.clownVotes.quantity, 0));
+export function clownOfTheDayCandidateCondition() {
+  return sql`sum(${schema.clownVotes.quantity}) > 0`;
 }
 
 async function clownOfTheDay(ctx: BotContext) {
@@ -22,10 +22,12 @@ async function clownOfTheDay(ctx: BotContext) {
   // A member is eligible only after receiving an actual positive clown vote.
   // Negative votes alone must never make someone eligible for clown of the day.
   const rows = await ctx.db
-    .selectDistinct({ id: schema.users.id, name: schema.users.name })
+    .select({ id: schema.users.id, name: schema.users.name })
     .from(schema.clownVotes)
     .innerJoin(schema.users, eq(schema.users.id, schema.clownVotes.clownId))
-    .where(clownOfTheDayCandidateCondition(String(groupId)));
+    .where(eq(schema.clownVotes.groupId, String(groupId)))
+    .groupBy(schema.clownVotes.clownId, schema.users.id, schema.users.name)
+    .having(clownOfTheDayCandidateCondition());
 
   if (rows.length === 0) {
     return await ctx.richReply(ctx.t("cmd_clown_of_the_day_no_users"), {
