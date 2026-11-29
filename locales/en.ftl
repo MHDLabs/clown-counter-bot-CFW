@@ -145,7 +145,7 @@ help_vote_footer = Every vote must be sent as a reply to the target member's mes
 
 help_group_heading = Group statistics
 
-help_stats = /stats — show this group's score table.
+help_stats = /state — show this group's status, totals, and ranked leaderboard with medals. /stats — show the basic score table.
 
 help_clown_of_day = /clownoftheday — randomly choose the clown of the day once per Tehran calendar day and add 5–20 votes.
 
