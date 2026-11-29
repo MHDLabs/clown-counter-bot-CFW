@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 
 import type { CommandHandler } from "@/handlers";
 import type { BotContext } from "@/lib/bot";
@@ -15,12 +15,13 @@ async function clownOfTheDay(ctx: BotContext) {
 
   const groupId = message.chat.id;
 
-  // Candidates are members who have received at least one clown vote in this group.
+  // A member is eligible only after receiving an actual positive clown vote.
+  // Negative votes alone must never make someone eligible for clown of the day.
   const rows = await ctx.db
     .selectDistinct({ id: schema.users.id, name: schema.users.name })
     .from(schema.clownVotes)
     .innerJoin(schema.users, eq(schema.users.id, schema.clownVotes.clownId))
-    .where(eq(schema.clownVotes.groupId, String(groupId)));
+    .where(and(eq(schema.clownVotes.groupId, String(groupId)), gt(schema.clownVotes.quantity, 0)));
 
   if (rows.length === 0) {
     return await ctx.richReply(ctx.t("cmd_clown_of_the_day_no_users"), {
