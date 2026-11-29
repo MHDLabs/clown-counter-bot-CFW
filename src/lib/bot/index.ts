@@ -29,6 +29,7 @@ export type BotContext = Context &
 interface BotOptions {
   botId: number;
   botUsername?: string;
+  canReadAllGroupMessages?: boolean;
   database: AppDb;
   botAdminIds?: ReadonlySet<string>;
   plugins: Middleware<BotContext>[];
@@ -43,7 +44,14 @@ export class Bot extends GrammyBot<BotContext> {
 
   constructor(
     token: string,
-    { botId, botUsername = "MHDLabs_clownbot", database, botAdminIds = new Set(), plugins }: BotOptions,
+    {
+      botId,
+      botUsername = "MHDLabs_clownbot",
+      canReadAllGroupMessages = false,
+      database,
+      botAdminIds = new Set(),
+      plugins,
+    }: BotOptions,
   ) {
     super(token);
 
@@ -56,7 +64,7 @@ export class Bot extends GrammyBot<BotContext> {
       first_name: "Clown Counter",
       username: botUsername,
       can_join_groups: true,
-      can_read_all_group_messages: false,
+      can_read_all_group_messages: canReadAllGroupMessages,
       supports_inline_queries: false,
       can_connect_to_business: false,
       has_main_web_app: false,

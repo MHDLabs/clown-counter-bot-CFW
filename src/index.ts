@@ -60,6 +60,7 @@ async function handleWebhook(request: Request, env: Env): Promise<Response> {
     const bot = new Bot(token, {
       botId,
       botUsername: env.BOT_USERNAME ?? "MHDLabs_clownbot",
+      canReadAllGroupMessages: env.BOT_READ_ALL_GROUP_MESSAGES === "true",
       database,
       botAdminIds: parseBotAdminIds(env.BOT_ADMIN_IDS),
       plugins: [i18nMiddleware(), replyToMiddleware],

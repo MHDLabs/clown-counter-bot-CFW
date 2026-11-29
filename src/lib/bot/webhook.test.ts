@@ -107,6 +107,17 @@ function statsTestDatabase(): AppDb {
 }
 
 describe("grammY Cloudflare webhook", () => {
+  it("keeps the local bot identity in sync with Telegram group privacy configuration", () => {
+    const bot = new Bot("123456:fake_token", {
+      botId: fakeBotInfo.id,
+      canReadAllGroupMessages: true,
+      database: testDatabase(),
+      plugins: [i18nMiddleware(), replyToMiddleware],
+    });
+
+    expect(bot.botInfo.can_read_all_group_messages).toBe(true);
+  });
+
   it.each([
     { command: "/clowngifs", method: "sendAnimation", ids: ["gif-one", "gif-two"], field: "gifIds" },
     { command: "/clownstickers", method: "sendSticker", ids: ["sticker-one", "sticker-two"], field: "stickerIds" },
