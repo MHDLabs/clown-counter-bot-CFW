@@ -9,6 +9,10 @@ import { dayBoundsInTimeZone } from "@/lib/date";
 const MIN_QUANTITY = 5;
 const MAX_QUANTITY = 20;
 
+export function clownOfTheDayCandidateCondition(groupId: string) {
+  return and(eq(schema.clownVotes.groupId, groupId), gt(schema.clownVotes.quantity, 0));
+}
+
 async function clownOfTheDay(ctx: BotContext) {
   const { message } = ctx;
   if (!message) return;
@@ -21,7 +25,7 @@ async function clownOfTheDay(ctx: BotContext) {
     .selectDistinct({ id: schema.users.id, name: schema.users.name })
     .from(schema.clownVotes)
     .innerJoin(schema.users, eq(schema.users.id, schema.clownVotes.clownId))
-    .where(and(eq(schema.clownVotes.groupId, String(groupId)), gt(schema.clownVotes.quantity, 0)));
+    .where(clownOfTheDayCandidateCondition(String(groupId)));
 
   if (rows.length === 0) {
     return await ctx.richReply(ctx.t("cmd_clown_of_the_day_no_users"), {
