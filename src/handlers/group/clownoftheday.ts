@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 
 import type { CommandHandler } from "@/handlers";
 import type { BotContext } from "@/lib/bot";
@@ -19,13 +19,19 @@ async function clownOfTheDay(ctx: BotContext) {
 
   const groupId = message.chat.id;
 
-  // A member is eligible only after receiving an actual positive clown vote.
-  // Negative votes alone must never make someone eligible for clown of the day.
+  const group = await ctx.db.query.groups.findFirst({
+    columns: { resetAt: true },
+    where: (fields, operators) => operators.eq(fields.id, String(groupId)),
+  });
+  const conditions = [eq(schema.clownVotes.groupId, String(groupId))];
+  if (group?.resetAt) conditions.push(gte(schema.clownVotes.votedAt, group.resetAt));
+
+  // Only current-period members with a positive net score are eligible.
   const rows = await ctx.db
     .select({ id: schema.users.id, name: schema.users.name })
     .from(schema.clownVotes)
     .innerJoin(schema.users, eq(schema.users.id, schema.clownVotes.clownId))
-    .where(eq(schema.clownVotes.groupId, String(groupId)))
+    .where(and(...conditions))
     .groupBy(schema.clownVotes.clownId, schema.users.id, schema.users.name)
     .having(clownOfTheDayCandidateCondition());
 
