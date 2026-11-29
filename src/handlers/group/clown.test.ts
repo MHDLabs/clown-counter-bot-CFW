@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { BotContext } from "@/lib/bot";
 
-import { respondToClownCooldown } from "./clown";
+import { clownMessageHandler, respondToClownCooldown } from "./clown";
 
 const groupId = -100123456789;
 const voterId = 123456;
@@ -140,7 +140,7 @@ describe("group clown voting", () => {
   it("records a positive vote for the replied-to member", async () => {
     const { ctx, insert, run, richReply } = createVoteContext("clown");
 
-    await (await import("./clown")).clownMessageHandler.handler(ctx);
+    await clownMessageHandler.handler(ctx);
 
     expect(insert).toHaveBeenCalledTimes(2);
     expect(run).toHaveBeenCalledOnce();
