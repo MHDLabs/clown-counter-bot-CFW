@@ -20,13 +20,13 @@ export function rankDecoration(rank: number): string {
   if (rank === 1) return "👑 🥇";
   if (rank === 2) return "🥈";
   if (rank === 3) return "🥉";
-  return \`#\${rank}\`;
+  return `#${rank}`;
 }
 
 function stateKeyboard(ctx: BotContext, page: number, pages: number): InlineKeyboard {
   const keyboard = new InlineKeyboard();
-  if (page > 0) keyboard.text(ctx.t("cmd_state_previous"), \`state:page:\${page - 1}\`);
-  if (page + 1 < pages) keyboard.text(ctx.t("cmd_state_next"), \`state:page:\${page + 1}\`);
+  if (page > 0) keyboard.text(ctx.t("cmd_state_previous"), `state:page:${page - 1}`);
+  if (page + 1 < pages) keyboard.text(ctx.t("cmd_state_next"), `state:page:${page + 1}`);
   if (page > 0 || page + 1 < pages) keyboard.row();
   keyboard.text(ctx.t("panel_close"), "panel:close");
   return keyboard;
@@ -50,10 +50,10 @@ async function renderState(
 
   const [totals] = await ctx.db
     .select({
-      participants: sql<number>\`count(distinct \${schema.clownVotes.clownId})\`,
-      clownPoints: sql<number>\`coalesce(sum(case when \${schema.clownVotes.quantity} > 0 then \${schema.clownVotes.quantity} else 0 end), 0)\`,
-      unclownPoints: sql<number>\`coalesce(-sum(case when \${schema.clownVotes.quantity} < 0 then \${schema.clownVotes.quantity} else 0 end), 0)\`,
-      net: sql<number>\`coalesce(sum(\${schema.clownVotes.quantity}), 0)\`,
+      participants: sql<number>`count(distinct ${schema.clownVotes.clownId})`,
+      clownPoints: sql<number>`coalesce(sum(case when ${schema.clownVotes.quantity} > 0 then ${schema.clownVotes.quantity} else 0 end), 0)`,
+      unclownPoints: sql<number>`coalesce(-sum(case when ${schema.clownVotes.quantity} < 0 then ${schema.clownVotes.quantity} else 0 end), 0)`,
+      net: sql<number>`coalesce(sum(${schema.clownVotes.quantity}), 0)`,
     })
     .from(schema.clownVotes)
     .where(and(...conditions));
@@ -63,7 +63,7 @@ async function renderState(
     .from(schema.clownVotes)
     .where(and(...conditions))
     .groupBy(schema.clownVotes.clownId)
-    .having(sql\`sum(\${schema.clownVotes.quantity}) > 0\`)
+    .having(sql`sum(${schema.clownVotes.quantity}) > 0`)
     .as("state_ranked_members");
 
   const [countRow] = await ctx.db.select({ total: count() }).from(rankedMembers);
@@ -75,14 +75,14 @@ async function renderState(
     .select({
       id: schema.clownVotes.clownId,
       name: schema.users.name,
-      score: sql<number>\`sum(\${schema.clownVotes.quantity})\`,
+      score: sql<number>`sum(${schema.clownVotes.quantity})`,
     })
     .from(schema.clownVotes)
     .innerJoin(schema.users, eq(schema.users.id, schema.clownVotes.clownId))
     .where(and(...conditions))
     .groupBy(schema.clownVotes.clownId, schema.users.name)
-    .having(sql\`sum(\${schema.clownVotes.quantity}) > 0\`)
-    .orderBy(desc(sql\`sum(\${schema.clownVotes.quantity})\`), asc(schema.clownVotes.clownId))
+    .having(sql`sum(${schema.clownVotes.quantity}) > 0`)
+    .orderBy(desc(sql`sum(${schema.clownVotes.quantity})`), asc(schema.clownVotes.clownId))
     .limit(ROWS_PER_PAGE)
     .offset(page * ROWS_PER_PAGE);
 
