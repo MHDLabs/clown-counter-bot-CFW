@@ -129,7 +129,7 @@ jobs:
           curl --fail --silent --show-error "$WORKER_URL/health"
           curl --fail --silent --show-error "$WORKER_URL/ready"
       - name: Capture live Worker logs for diagnosis
-        if: github.event_name == 'workflow_dispatch' && inputs.capture_worker_logs
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.capture_worker_logs)
         shell: bash
         run: |
           echo "Starting a 90-second live log capture."
