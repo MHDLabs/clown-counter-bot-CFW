@@ -46,7 +46,7 @@ function stateKeyboard(ctx: BotContext, page: number, pages: number): InlineKeyb
   return keyboard;
 }
 
-function currentPeriodConditions(groupId: string, resetAt?: Date): Conditions {
+function currentPeriodConditions(groupId: string, resetAt?: Date | null): Conditions {
   const conditions: Conditions = [eq(schema.clownVotes.groupId, groupId)];
   if (resetAt) conditions.push(gte(schema.clownVotes.votedAt, resetAt));
   return conditions;
@@ -104,7 +104,7 @@ function buildStateText(
   rows: RankedRow[],
   page: number,
   pages: number,
-  resetAt?: Date,
+  resetAt?: Date | null,
 ): string {
   const summary = [
     ctx.t("cmd_state_participants", { count: totals.participants }),
