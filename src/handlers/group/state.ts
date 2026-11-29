@@ -10,6 +10,20 @@ import { localizeDate } from "@/lib/date";
 const ROWS_PER_PAGE = 15;
 const MAX_PAGE = 100_000;
 
+type Conditions = ReturnType<typeof eq>[];
+
+interface Totals {
+  participants: number;
+  clownPoints: number;
+  unclownPoints: number;
+  net: number;
+}
+
+interface RankedRow {
+  name: string;
+  score: number;
+}
+
 export function parseStatePage(input: string): number | null {
   if (!/^\d{1,6}$/.test(input)) return null;
   const page = Number(input);
@@ -32,22 +46,13 @@ function stateKeyboard(ctx: BotContext, page: number, pages: number): InlineKeyb
   return keyboard;
 }
 
-async function renderState(
-  ctx: BotContext,
-  requestedPage: number,
-  message?: { chat: { id: number }; message_id: number },
-) {
-  if (!ctx.chat || (ctx.chat.type !== "group" && ctx.chat.type !== "supergroup")) return;
+function currentPeriodConditions(groupId: string, resetAt?: Date): Conditions {
+  const conditions: Conditions = [eq(schema.clownVotes.groupId, groupId)];
+  if (resetAt) conditions.push(gte(schema.clownVotes.votedAt, resetAt));
+  return conditions;
+}
 
-  const groupId = String(ctx.chat.id);
-  const group = await ctx.db.query.groups.findFirst({
-    columns: { resetAt: true },
-    where: (fields, operators) => operators.eq(fields.id, groupId),
-  });
-
-  const conditions = [eq(schema.clownVotes.groupId, groupId)];
-  if (group?.resetAt) conditions.push(gte(schema.clownVotes.votedAt, group.resetAt));
-
+async function loadTotals(ctx: BotContext, conditions: Conditions): Promise<Totals> {
   const [totals] = await ctx.db
     .select({
       participants: sql<number>`count(distinct ${schema.clownVotes.clownId})`,
@@ -58,6 +63,10 @@ async function renderState(
     .from(schema.clownVotes)
     .where(and(...conditions));
 
+  return totals ?? { participants: 0, clownPoints: 0, unclownPoints: 0, net: 0 };
+}
+
+async function loadLeaderboard(ctx: BotContext, conditions: Conditions, requestedPage: number) {
   const rankedMembers = ctx.db
     .select({ clownId: schema.clownVotes.clownId })
     .from(schema.clownVotes)
@@ -70,10 +79,8 @@ async function renderState(
   const total = countRow?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / ROWS_PER_PAGE));
   const page = Math.min(requestedPage, pages - 1);
-
   const rows = await ctx.db
     .select({
-      id: schema.clownVotes.clownId,
       name: schema.users.name,
       score: sql<number>`sum(${schema.clownVotes.quantity})`,
     })
@@ -86,14 +93,27 @@ async function renderState(
     .limit(ROWS_PER_PAGE)
     .offset(page * ROWS_PER_PAGE);
 
+  return { total, pages, page, rows };
+}
+
+function buildStateText(
+  ctx: BotContext,
+  groupName: string,
+  totals: Totals,
+  rankedCount: number,
+  rows: RankedRow[],
+  page: number,
+  pages: number,
+  resetAt?: Date,
+): string {
   const summary = [
-    ctx.t("cmd_state_participants", { count: totals?.participants ?? 0 }),
-    ctx.t("cmd_state_clown_points", { count: totals?.clownPoints ?? 0 }),
-    ctx.t("cmd_state_unclown_points", { count: totals?.unclownPoints ?? 0 }),
-    ctx.t("cmd_state_net", { score: totals?.net ?? 0 }),
-    ctx.t("cmd_state_ranked", { count: total }),
+    ctx.t("cmd_state_participants", { count: totals.participants }),
+    ctx.t("cmd_state_clown_points", { count: totals.clownPoints }),
+    ctx.t("cmd_state_unclown_points", { count: totals.unclownPoints }),
+    ctx.t("cmd_state_net", { score: totals.net }),
+    ctx.t("cmd_state_ranked", { count: rankedCount }),
   ];
-  if (group?.resetAt) summary.push(ctx.t("cmd_state_since", { date: localizeDate(group.resetAt) }));
+  if (resetAt) summary.push(ctx.t("cmd_state_since", { date: localizeDate(resetAt) }));
 
   const ranking = rows.map((row, index) =>
     ctx.t("cmd_state_rank_line", {
@@ -103,8 +123,8 @@ async function renderState(
     }),
   );
 
-  const text = [
-    ctx.t("cmd_state_title", { name: ctx.chat.title ?? ctx.t("cmd_state_unnamed_group") }),
+  return [
+    ctx.t("cmd_state_title", { name: groupName }),
     "",
     ...summary,
     "",
@@ -112,7 +132,36 @@ async function renderState(
     ...(ranking.length ? ranking : [ctx.t("cmd_state_empty")]),
     ...(pages > 1 ? ["", ctx.t("cmd_state_page", { current: page + 1, total: pages })] : []),
   ].join("\n");
-  const replyMarkup = stateKeyboard(ctx, page, pages);
+}
+
+async function renderState(
+  ctx: BotContext,
+  requestedPage: number,
+  message?: { chat: { id: number }; message_id: number },
+) {
+  if (!ctx.chat || (ctx.chat.type !== "group" && ctx.chat.type !== "supergroup")) return;
+
+  const groupId = String(ctx.chat.id);
+  const group = await ctx.db.query.groups.findFirst({
+    columns: { resetAt: true },
+    where: (fields, operators) => operators.eq(fields.id, groupId),
+  });
+  const conditions = currentPeriodConditions(groupId, group?.resetAt);
+  const [totals, leaderboard] = await Promise.all([
+    loadTotals(ctx, conditions),
+    loadLeaderboard(ctx, conditions, requestedPage),
+  ]);
+  const text = buildStateText(
+    ctx,
+    ctx.chat.title ?? ctx.t("cmd_state_unnamed_group"),
+    totals,
+    leaderboard.total,
+    leaderboard.rows,
+    leaderboard.page,
+    leaderboard.pages,
+    group?.resetAt,
+  );
+  const replyMarkup = stateKeyboard(ctx, leaderboard.page, leaderboard.pages);
 
   if (message) {
     return await ctx.editRichMessage({
