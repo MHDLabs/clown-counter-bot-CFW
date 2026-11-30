@@ -1,9 +1,10 @@
 /// <reference types="@cloudflare/workers-types" />
-import { GrammyError, webhookCallback } from "grammy";
+import { webhookCallback } from "grammy";
 
 import { createDb } from "@/db";
 import { handlers } from "@/handlers";
 import { Bot, i18nMiddleware, replyToMiddleware } from "@/lib/bot";
+import { logBotError } from "@/lib/bot/error-handler";
 
 export interface Env {
   BOT_TOKEN: string;
@@ -11,12 +12,6 @@ export interface Env {
   BOT_ADMIN_IDS?: string;
   BOT_READ_ALL_GROUP_MESSAGES?: string;
   DB: D1Database;
-}
-
-function safeErrorSummary(error: unknown): string {
-  if (error instanceof GrammyError) return "TelegramApiError";
-  if (error instanceof Error) return error.name;
-  return "UnknownError";
 }
 
 async function webhookSecret(token: string): Promise<string> {
@@ -30,7 +25,7 @@ function parseBotAdminIds(input: string | undefined): ReadonlySet<string> {
     (input ?? "")
       .split(",")
       .map((id) => id.trim())
-      .filter((id) => /^\d+$/.test(id)),
+      .filter((id) => /^\\d+$/.test(id)),
   );
 }
 
@@ -39,7 +34,7 @@ async function readinessResponse(env: Env): Promise<Response> {
     const result = await env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();
     if (result?.ok === 1) return Response.json({ ok: true, database: true });
   } catch (error) {
-    console.error(`Readiness check failed (${safeErrorSummary(error)}).`);
+    logBotError(error, "readiness_check_failed");
   }
 
   return Response.json({ ok: false, database: false }, { status: 503 });
@@ -47,7 +42,7 @@ async function readinessResponse(env: Env): Promise<Response> {
 
 async function handleWebhook(request: Request, env: Env): Promise<Response> {
   const token = env.BOT_TOKEN;
-  if (!token || !/^\d{6,}:[\w-]+$/.test(token)) return new Response("Service unavailable", { status: 503 });
+  if (!token || !/^\\d{6,}:[\\w-]+$/.test(token)) return new Response("Service unavailable", { status: 503 });
 
   const secret = await webhookSecret(token);
   if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== secret) {
@@ -67,10 +62,16 @@ async function handleWebhook(request: Request, env: Env): Promise<Response> {
     });
     bot.registerHandlers(...handlers);
 
-    return await webhookCallback(bot, "cloudflare-mod", { secretToken: secret })(request);
+    // Leave enough room for multi-call group handlers while still returning a
+    // retryable 500 before the Worker request approaches its execution ceiling.
+    return await webhookCallback(bot, "cloudflare-mod", {
+      secretToken: secret,
+      timeoutMilliseconds: 25_000,
+    })(request);
   } catch (error) {
-    // Log safe error metadata only; never expose request bodies, credentials, headers, or upstream objects.
-    console.error(`Webhook processing failed (${safeErrorSummary(error)}).`);
+    // grammY wraps middleware failures in BotError. Unwrap it at the webhook
+    // boundary so logs contain the real cause, not only the wrapper class.
+    logBotError(error, "webhook_processing_failed");
     return new Response("Webhook processing failed", { status: 500 });
   }
 }

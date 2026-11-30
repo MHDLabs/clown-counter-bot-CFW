@@ -36,6 +36,13 @@
       "when": 1795461148967,
       "tag": "0005_webhook_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1795996800000,
+      "tag": "0006_webhook_updates_updated_at_idx",
+      "breakpoints": true
     }
   ]
 }
