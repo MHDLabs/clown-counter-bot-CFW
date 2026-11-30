@@ -39,11 +39,9 @@ function safeMessage(error: unknown): string {
 
   return message
     .replace(/\b\d{6,}:[A-Za-z0-9_-]{20,}\b/g, "[redacted-token]")
-    .replace(
-      /\b(BOT_TOKEN|token|secret)(\s*[:=]\s*)[^\s,;]+/gi,
-      "$1$2[redacted]",
-    )
+    .replace(/\b(BOT_TOKEN|token|secret)(\s*[:=]\s*)[^\s,;]+/gi, "$1$2[redacted]")
     .replace(/https?:\/\/\S+/gi, "[redacted-url]")
+    .replace(/\b-?\d{8,}\b/g, "[redacted-id]")
     .slice(0, 320);
 }
 
