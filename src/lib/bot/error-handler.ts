@@ -67,7 +67,10 @@ function classifyError(error: unknown): string {
  * Update bodies, message text, user IDs, chat IDs, request headers and API payloads
  * are deliberately excluded.
  */
-export function buildErrorDiagnostic(error: unknown, event = "telegram_update_failed"): ErrorDiagnostic {
+export function buildErrorDiagnostic(
+  error: unknown,
+  event = "telegram_update_failed",
+): ErrorDiagnostic {
   const wrapped = isWrappedBotError(error) ? error : undefined;
   const cause = wrapped?.error ?? error;
   const update = wrapped?.ctx?.update;
