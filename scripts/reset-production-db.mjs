@@ -50,6 +50,12 @@ let resetError;
 try {
   await telegram("deleteWebhook", { drop_pending_updates: false });
   webhookDisabled = true;
+  const pausedInfo = await telegram("getWebhookInfo");
+  if ((pausedInfo.pending_update_count ?? 0) !== 0) {
+    throw new Error(
+      `Refusing reset: ${pausedInfo.pending_update_count} updates arrived while pausing the webhook. No database rows were changed; the webhook will be restored. Rerun after the queue drains.`,
+    );
+  }
 
   const tables = [
     "clown_votes",
