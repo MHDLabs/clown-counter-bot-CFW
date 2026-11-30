@@ -27,8 +27,6 @@ jobs:
           node-version: 22
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - name: Temporary formatter diagnostic
-        run: pnpm exec prettier --write src/lib/bot/error-handler.ts && git diff -- src/lib/bot/error-handler.ts && exit 1
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck

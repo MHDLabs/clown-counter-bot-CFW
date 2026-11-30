@@ -38,7 +38,7 @@ function safeMessage(error: unknown): string {
           : "Unknown non-Error exception";
 
   return message
-        .replace(/\b\d{6,}:\w+(?:-\w+)*\b/g, "[redacted-token]")
+    .replace(/\b\d{6,}:\w+(?:-\w+)*\b/g, "[redacted-token]")
     .replace(/\b(bot_token|secret)(\s*[:=]\s*)[^\s,;]+/gi, "$1$2[redacted]")
     .replace(/\btoken(\s*[:=]\s*)(?!\[redacted-token\])[^\s,;]+/gi, "token$1[redacted]")
     .replace(/https?:\/\/\S+/gi, "[redacted-url]")
