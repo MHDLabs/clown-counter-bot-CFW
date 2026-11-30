@@ -25,7 +25,7 @@ function parseBotAdminIds(input: string | undefined): ReadonlySet<string> {
     (input ?? "")
       .split(",")
       .map((id) => id.trim())
-      .filter((id) => /^\\d+$/.test(id)),
+      .filter((id) => /^\d+$/.test(id)),
   );
 }
 
