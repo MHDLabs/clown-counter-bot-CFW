@@ -48,7 +48,9 @@ function classifyError(error: unknown): string {
   const reason = safeMessage(error).toLowerCase();
 
   if (/already processing/.test(reason)) return "DuplicateUpdateInFlight";
-  if (/sqlite_busy|database is locked|database is busy/.test(reason)) return "D1Busy";
+  if (/sqlite_busy|database is locked|database is busy/.test(reason)) {
+    return "D1Busy";
+  }
   if (/foreign key constraint/.test(reason)) return "D1ForeignKey";
   if (/no such table|no such column/.test(reason)) return "D1SchemaMismatch";
   if (/too many requests|retry after/.test(reason)) return "TelegramRateLimit";
@@ -56,7 +58,10 @@ function classifyError(error: unknown): string {
   if (/not enough rights|forbidden/.test(reason)) return "TelegramPermissionDenied";
   if (error instanceof GrammyError) return "TelegramApiRejected";
   if (error instanceof HttpError) return "TelegramNetworkFailure";
-  if (error instanceof Error && /timeout|timed out|abort/i.test(error.name + " " + reason)) {
+  if (
+    error instanceof Error &&
+    /timeout|timed out|abort/i.test(error.name + " " + reason)
+  ) {
     return "Timeout";
   }
   return "Unhandled";
@@ -92,9 +97,13 @@ export function buildErrorDiagnostic(
     message: safeMessage(cause),
   };
 
-  if (typeof update?.update_id === "number") diagnostic.update_id = update.update_id;
+  if (typeof update?.update_id === "number") {
+    diagnostic.update_id = update.update_id;
+  }
   if (updateType) diagnostic.update_type = updateType;
-  if (cause instanceof GrammyError) diagnostic.telegram_error_code = cause.error_code;
+  if (cause instanceof GrammyError) {
+    diagnostic.telegram_error_code = cause.error_code;
+  }
 
   return diagnostic;
 }
