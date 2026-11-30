@@ -38,7 +38,7 @@ function safeMessage(error: unknown): string {
           : "Unknown non-Error exception";
 
   return message
-    .replace(/\b\d{6,}:[-\w]{20,}\b/gi, "[redacted-token]")
+    .replace(/\b\d{6,}:[\w-]{20,}\b/g, "[redacted-token]")
     .replace(/\b(bot_token|secret|token)(\s*[:=]\s*)[^\s,;]+/gi, "$1$2[redacted]")
     .replace(/https?:\/\/\S+/gi, "[redacted-url]")
     .replace(/\b-?\d{8,}\b/g, "[redacted-id]")
@@ -64,15 +64,10 @@ function classifyError(error: unknown): string {
   if (error instanceof Error && /abort|timed out|timeout/i.test(`${error.name} ${reason}`)) {
     return "Timeout";
   }
+
   return "Unhandled";
 }
 
-/**
- * Converts grammY's BotError wrapper into structured, privacy-conscious
- * log data.
- * Update bodies, message text, user IDs, chat IDs, request headers and
- * API payloads are deliberately excluded.
- */
 function getErrorType(error: unknown): string {
   if (error instanceof GrammyError) return "GrammyError";
   if (error instanceof HttpError) return "HttpError";
@@ -81,6 +76,10 @@ function getErrorType(error: unknown): string {
   return "UnknownError";
 }
 
+/**
+ * Converts grammY's BotError wrapper into structured, privacy-conscious log data.
+ * Update bodies, message text, user IDs, chat IDs, request headers and API payloads are deliberately excluded.
+ */
 export function buildErrorDiagnostic(error: unknown, event = "telegram_update_failed"): ErrorDiagnostic {
   const wrapped = isWrappedBotError(error) ? error : undefined;
   const cause = wrapped?.error ?? error;
@@ -94,8 +93,8 @@ export function buildErrorDiagnostic(error: unknown, event = "telegram_update_fa
     message: safeMessage(cause),
   };
 
-  if (typeof update?.update_id === "number") {
-    diagnostic.update_id = update.update_id;
+  if (typeof update?.["update_id"] === "number") {
+    diagnostic.update_id = update["update_id"];
   }
 
   if (updateType) diagnostic.update_type = updateType;

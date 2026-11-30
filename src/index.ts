@@ -45,6 +45,7 @@ async function handleWebhook(request: Request, env: Env): Promise<Response> {
   if (!token || !/^\\d{6,}:[-\\w]+$/.test(token)) return new Response("Service unavailable", { status: 503 });
 
   const secret = await webhookSecret(token);
+
   if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== secret) {
     return new Response("Unauthorized", { status: 401 });
   }
