@@ -39,7 +39,10 @@ function safeMessage(error: unknown): string {
 
   return message
     .replace(/\b\d{6,}:[A-Za-z0-9_-]{20,}\b/g, "[redacted-token]")
-    .replace(/\b(BOT_TOKEN|token|secret)(\s*[:=]\s*)[^\s,;]+/gi, "$1$2[redacted]")
+    .replace(
+      /\b(BOT_TOKEN|token|secret)(\s*[:=]\s*)[^\s,;]+/gi,
+      "$1$2[redacted]",
+    )
     .replace(/https?:\/\/\S+/gi, "[redacted-url]")
     .slice(0, 320);
 }
@@ -55,7 +58,9 @@ function classifyError(error: unknown): string {
   if (/no such table|no such column/.test(reason)) return "D1SchemaMismatch";
   if (/too many requests|retry after/.test(reason)) return "TelegramRateLimit";
   if (/chat not found/.test(reason)) return "TelegramChatNotFound";
-  if (/not enough rights|forbidden/.test(reason)) return "TelegramPermissionDenied";
+  if (/not enough rights|forbidden/.test(reason)) {
+    return "TelegramPermissionDenied";
+  }
   if (error instanceof GrammyError) return "TelegramApiRejected";
   if (error instanceof HttpError) return "TelegramNetworkFailure";
   if (
@@ -68,9 +73,10 @@ function classifyError(error: unknown): string {
 }
 
 /**
- * Converts grammY's BotError wrapper into structured, privacy-conscious log data.
- * Update bodies, message text, user IDs, chat IDs, request headers and API payloads
- * are deliberately excluded.
+ * Converts grammY's BotError wrapper into structured, privacy-conscious
+ * log data.
+ * Update bodies, message text, user IDs, chat IDs, request headers and
+ * API payloads are deliberately excluded.
  */
 export function buildErrorDiagnostic(
   error: unknown,
