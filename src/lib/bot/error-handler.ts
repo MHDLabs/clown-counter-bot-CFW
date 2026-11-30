@@ -63,10 +63,7 @@ function classifyError(error: unknown): string {
   }
   if (error instanceof GrammyError) return "TelegramApiRejected";
   if (error instanceof HttpError) return "TelegramNetworkFailure";
-  if (
-    error instanceof Error &&
-    /timeout|timed out|abort/i.test(error.name + " " + reason)
-  ) {
+  if (error instanceof Error && /timeout|timed out|abort/i.test(error.name + " " + reason)) {
     return "Timeout";
   }
   return "Unhandled";
@@ -78,16 +75,11 @@ function classifyError(error: unknown): string {
  * Update bodies, message text, user IDs, chat IDs, request headers and
  * API payloads are deliberately excluded.
  */
-export function buildErrorDiagnostic(
-  error: unknown,
-  event = "telegram_update_failed",
-): ErrorDiagnostic {
+export function buildErrorDiagnostic(error: unknown, event = "telegram_update_failed"): ErrorDiagnostic {
   const wrapped = isWrappedBotError(error) ? error : undefined;
   const cause = wrapped?.error ?? error;
   const update = wrapped?.ctx?.update;
-  const updateType = update
-    ? Object.keys(update).find((key) => key !== "update_id") ?? "unknown"
-    : undefined;
+  const updateType = update ? (Object.keys(update).find((key) => key !== "update_id") ?? "unknown") : undefined;
 
   const diagnostic: ErrorDiagnostic = {
     event,

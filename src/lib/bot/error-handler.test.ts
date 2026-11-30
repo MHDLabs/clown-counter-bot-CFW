@@ -42,6 +42,20 @@ describe("Telegram error diagnostics", () => {
     expect(JSON.stringify(diagnostic)).not.toContain("123456789");
   });
 
+  it("redacts numeric identifiers from Telegram error descriptions", () => {
+    const error = new GrammyError(
+      "Telegram request failed",
+      { ok: false, error_code: 400, description: "Bad Request: chat not found: -1001234567890" },
+      "sendMessage",
+      {},
+    );
+
+    const diagnostic = buildErrorDiagnostic(error);
+
+    expect(diagnostic.message).not.toContain("1001234567890");
+    expect(diagnostic.message).toContain("[redacted-id]");
+  });
+
   it("redacts bot tokens and classifies database contention", () => {
     const diagnostic = buildErrorDiagnostic(
       new Error("SQLITE_BUSY while using token=123456:abcdefghijklmnopqrstuvwxyz_123456"),
