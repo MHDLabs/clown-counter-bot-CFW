@@ -20,7 +20,7 @@ async function webhookSecret(token: string): Promise<string> {
   return [...new Uint8Array(hash)].map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
-function parseBotAdminIds(input: string | undefined): ReadonlySet<string> {
+export function parseBotAdminIds(input: string | undefined): ReadonlySet<string> {
   return new Set(
     (input ?? "")
       .split(",")
