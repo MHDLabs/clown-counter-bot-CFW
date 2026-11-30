@@ -4,9 +4,16 @@ import { translate } from "@/lib/bot/plugins/i18n";
 
 import type { Env } from "./index";
 
-import worker from "./index";
+import worker, { parseBotAdminIds } from "./index";
 
 const env = { BOT_TOKEN: "", DB: {} as Env["DB"] };
+
+describe("Bot admin ID parsing", () => {
+  it("accepts comma-separated numeric Telegram IDs and rejects invalid values", () => {
+    expect([...parseBotAdminIds("123456, 987654,not-an-id,, -123")]).toEqual(["123456", "987654"]);
+    expect([...parseBotAdminIds(undefined)]).toEqual([]);
+  });
+});
 
 describe("Worker HTTP entry point", () => {
   it("returns a public health response", async () => {
