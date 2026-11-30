@@ -55,7 +55,7 @@ export const webhookUpdates = t.sqliteTable(
   "webhook_updates",
   {
     updateId: t.integer().primaryKey(),
-    status: t.text().$type<"processing" | "processed">().notNull(),
+    status: t.text().$type<"processed" | "processing">().notNull(),
     updatedAt: t.integer().notNull(),
   },
   (table) => [t.index("webhook_updates_updated_at_idx").on(table.updatedAt)],

@@ -38,8 +38,8 @@ function safeMessage(error: unknown): string {
           : "Unknown non-Error exception";
 
   return message
-    .replace(/\b\d{6,}:[A-Za-z0-9_-]{20,}\b/g, "[redacted-token]")
-    .replace(/\b(BOT_TOKEN|token|secret)(\s*[:=]\s*)[^\s,;]+/gi, "$1$2[redacted]")
+    .replace(/\b\d{6,}:[-\w]{20,}\b/gi, "[redacted-token]")
+    .replace(/\b(bot_token|secret|token)(\s*[:=]\s*)[^\s,;]+/gi, "$1$2[redacted]")
     .replace(/https?:\/\/\S+/gi, "[redacted-url]")
     .replace(/\b-?\d{8,}\b/g, "[redacted-id]")
     .slice(0, 320);
@@ -49,19 +49,19 @@ function classifyError(error: unknown): string {
   const reason = safeMessage(error).toLowerCase();
 
   if (/already processing/.test(reason)) return "DuplicateUpdateInFlight";
-  if (/sqlite_busy|database is locked|database is busy/.test(reason)) {
+  if (/database is busy|database is locked|sqlite_busy/.test(reason)) {
     return "D1Busy";
   }
   if (/foreign key constraint/.test(reason)) return "D1ForeignKey";
-  if (/no such table|no such column/.test(reason)) return "D1SchemaMismatch";
-  if (/too many requests|retry after/.test(reason)) return "TelegramRateLimit";
+  if (/no such column|no such table/.test(reason)) return "D1SchemaMismatch";
+  if (/retry after|too many requests/.test(reason)) return "TelegramRateLimit";
   if (/chat not found/.test(reason)) return "TelegramChatNotFound";
-  if (/not enough rights|forbidden/.test(reason)) {
+  if (/forbidden|not enough rights/.test(reason)) {
     return "TelegramPermissionDenied";
   }
   if (error instanceof GrammyError) return "TelegramApiRejected";
   if (error instanceof HttpError) return "TelegramNetworkFailure";
-  if (error instanceof Error && /timeout|timed out|abort/i.test(error.name + " " + reason)) {
+  if (error instanceof Error && /abort|timed out|timeout/i.test(`${error.name} ${reason}`)) {
     return "Timeout";
   }
   return "Unhandled";
@@ -73,6 +73,14 @@ function classifyError(error: unknown): string {
  * Update bodies, message text, user IDs, chat IDs, request headers and
  * API payloads are deliberately excluded.
  */
+function getErrorType(error: unknown): string {
+  if (error instanceof GrammyError) return "GrammyError";
+  if (error instanceof HttpError) return "HttpError";
+  if (error instanceof Error) return error.name;
+
+  return "UnknownError";
+}
+
 export function buildErrorDiagnostic(error: unknown, event = "telegram_update_failed"): ErrorDiagnostic {
   const wrapped = isWrappedBotError(error) ? error : undefined;
   const cause = wrapped?.error ?? error;
@@ -81,14 +89,7 @@ export function buildErrorDiagnostic(error: unknown, event = "telegram_update_fa
 
   const diagnostic: ErrorDiagnostic = {
     event,
-    error_type:
-      cause instanceof GrammyError
-        ? "GrammyError"
-        : cause instanceof HttpError
-          ? "HttpError"
-          : cause instanceof Error
-            ? cause.name
-            : "UnknownError",
+    error_type: getErrorType(cause),
     category: classifyError(cause),
     message: safeMessage(cause),
   };
@@ -96,7 +97,9 @@ export function buildErrorDiagnostic(error: unknown, event = "telegram_update_fa
   if (typeof update?.update_id === "number") {
     diagnostic.update_id = update.update_id;
   }
+
   if (updateType) diagnostic.update_type = updateType;
+
   if (cause instanceof GrammyError) {
     diagnostic.telegram_error_code = cause.error_code;
   }
