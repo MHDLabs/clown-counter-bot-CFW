@@ -53,8 +53,8 @@ export function escapeMarkdownV2(value: string): string {
 }
 
 function inputRichMessage(ctx: BotContext, text: string) {
-  const lines = text.split(/\r?\n/).filter((line) => line.replace(/\u200f/g, "").length > 0);
-  const blocks = (lines.length ? lines : ["\u200f"]).map((line) => ({
+  const lines = text.split(/\\r?\\n/).filter((line) => line.replace(/\\u200f/g, "").length > 0);
+  const blocks = (lines.length ? lines : ["\\u200f"]).map((line) => ({
     type: "paragraph" as const,
     text: line,
   }));
@@ -76,7 +76,13 @@ export async function replyToMiddleware(ctx: BotContext, next: NextFunction) {
     return await ctx.richReply(
       text,
       msg
-        ? { reply_parameters: { message_id: msg.message_id, chat_id: msg.chat.id, allow_sending_without_reply: true } }
+        ? {
+            reply_parameters: {
+              message_id: msg.message_id,
+              chat_id: msg.chat.id,
+              allow_sending_without_reply: true,
+            },
+          }
         : undefined,
     );
   };
