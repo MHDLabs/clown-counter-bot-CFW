@@ -47,9 +47,7 @@ const MARKDOWN_V2_SPECIALS = new Set([
 ]);
 
 export function escapeMarkdownV2(value: string): string {
-  return [...value]
-    .map((character) => (MARKDOWN_V2_SPECIALS.has(character) ? "\\" + character : character))
-    .join("");
+  return [...value].map((character) => (MARKDOWN_V2_SPECIALS.has(character) ? `\\${character}` : character)).join("");
 }
 
 function inputRichMessage(ctx: BotContext, text: string) {

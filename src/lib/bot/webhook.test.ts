@@ -450,7 +450,17 @@ describe("grammY Cloudflare webhook", () => {
 
     expect(response.status).toBe(200);
     expect(seenMessages).toEqual(["دلقک"]);
-    expect(calls.some((call) => call.method === "sendRichMessage")).toBe(true);
+
+    const sendMessage = calls.find((call) => call.method === "sendMessage");
+
+    expect(sendMessage?.payload["parse_mode"]).toBe("MarkdownV2");
+
+    const sentText = String(sendMessage?.payload["text"]).replace(/[\u2066-\u2069]/g, "");
+
+    expect(sentText).toContain("*Target*");
+    expect(sentText).toContain("*Test*");
+    expect(sentText).toContain("دلقک شد\\!");
+    expect(sendMessage?.payload["reply_parameters"]).toMatchObject({ message_id: 5, chat_id: -100123 });
   });
 
   it("offers the language panel using the persisted preference", async () => {
