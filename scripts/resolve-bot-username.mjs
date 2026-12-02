@@ -23,6 +23,7 @@ const path = new URL("../wrangler.jsonc", import.meta.url);
 const config = await readFile(path, "utf8");
 const pattern = /("BOT_USERNAME"\s*:\s*")[^"]*(")/;
 if (!pattern.test(config)) throw new Error("Could not find BOT_USERNAME in wrangler.jsonc.");
+
 await writeFile(
   path,
   config.replace(pattern, (_match, before, after) => `${before}${username}${after}`),

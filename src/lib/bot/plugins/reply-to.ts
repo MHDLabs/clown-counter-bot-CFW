@@ -24,8 +24,32 @@ export interface ReplyToFlavor {
   replyTo: (msg: Message | undefined, text: string) => Promise<RichReplyResult>;
 }
 
+const MARKDOWN_V2_SPECIALS = new Set([
+  "_",
+  "*",
+  "[",
+  "]",
+  "(",
+  ")",
+  "~",
+  "\u0060",
+  ">",
+  "#",
+  "+",
+  "-",
+  "=",
+  "|",
+  "{",
+  "}",
+  ".",
+  "!",
+  "\\",
+]);
+
 export function escapeMarkdownV2(value: string): string {
-  return value.replace(/([_*\[\]()~`>#+\-=|{}.!\\])/g, "\\$1");
+  return [...value]
+    .map((character) => (MARKDOWN_V2_SPECIALS.has(character) ? "\\" + character : character))
+    .join("");
 }
 
 function inputRichMessage(ctx: BotContext, text: string) {
@@ -52,7 +76,13 @@ export async function replyToMiddleware(ctx: BotContext, next: NextFunction) {
     return await ctx.richReply(
       text,
       msg
-        ? { reply_parameters: { message_id: msg.message_id, chat_id: msg.chat.id, allow_sending_without_reply: true } }
+        ? {
+            reply_parameters: {
+              message_id: msg.message_id,
+              chat_id: msg.chat.id,
+              allow_sending_without_reply: true,
+            },
+          }
         : undefined,
     );
   };

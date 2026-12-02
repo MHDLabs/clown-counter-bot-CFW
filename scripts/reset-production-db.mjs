@@ -1,6 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
+// Telegram Bot API payloads intentionally use snake_case field names.
+/* eslint-disable camelcase */
+
 const token = process.env["BOT_TOKEN"]; // eslint-disable-line dot-notation -- TypeScript requires bracket access for ProcessEnv index signatures.
 if (!token) throw new Error("BOT_TOKEN is required.");
 
@@ -18,6 +21,7 @@ async function telegram(method, payload = {}) {
   if (!response.ok || result.ok !== true) {
     throw new Error(`Telegram ${method} failed: ${result.description ?? response.status}`);
   }
+
   return result.result;
 }
 
@@ -34,6 +38,7 @@ function d1(sql) {
 /** @param {any} response @returns {any} */
 function firstResult(response) {
   if (Array.isArray(response)) return response[0]?.results?.[0];
+
   return response?.results?.[0];
 }
 
