@@ -38,7 +38,7 @@ cmd_unclown_usage = Reply to a group member's message with /unclown or 😇 to l
 
 cmd_unclown_wait = ⏳ Wait { $waitMin } more minute(s) before your next reverse vote.
 
-cmd_unclown = 💀 { $voter } lowered { $clown }'s clown score!
+cmd_unclown = 💀 { $voter } lowered { $clown }'s clown score\!
 
 cmd_stats_no_clown = No clown scores have been recorded in this group yet. Be the first! 🤡
 

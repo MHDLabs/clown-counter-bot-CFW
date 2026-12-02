@@ -23,7 +23,7 @@ cmd_unclown_usage = برای کاهش امتیاز دلقکی، روی پیام 
 
 cmd_unclown_wait = ⏳ هنوز زوده! { $waitMin } دقیقه دیگه می‌تونی ضد دلقک رو اجرا کنی. نگران نباش کسی از تو دلقک‌تر نمیشه.
 
-cmd_unclown = {"\u200F"}💀 سطح دلقکی { $clown } توسط { $voter } کاهش یافت!
+cmd_unclown = {"\u200F"}💀 سطح دلقکی { $clown } توسط { $voter } کاهش یافت\!
 
 # Public commands
 cmd_stats_no_clown =
