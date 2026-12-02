@@ -95,9 +95,9 @@ function helpBlocks(ctx: BotContext, page: HelpPage) {
       return [
         heading(ctx, "help_private_heading", 1),
         list(ctx, ["help_language"]),
-        { type: "paragraph" as const, text: ctx.t("help_privacy_expand_hint") },
         {
-          type: "expandable_blockquote" as const,
+          type: "details" as const,
+          summary: ctx.t("help_privacy_expand_hint"),
           blocks: [{ type: "paragraph" as const, text: ctx.t("help_privacy") }],
         },
       ];

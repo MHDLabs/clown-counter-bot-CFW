@@ -127,9 +127,9 @@ function buildStatsMessage(ctx: BotContext, options: StatsTextOptions) {
   return {
     blocks: [
       { type: "heading" as const, size: 1, text: ctx.t("cmd_state_title", { name: groupName }) },
-      { type: "paragraph" as const, text: ctx.t("cmd_state_expand_hint") },
       {
-        type: "expandable_blockquote" as const,
+        type: "details" as const,
+        summary: ctx.t("cmd_state_expand_hint"),
         blocks: [
           { type: "heading" as const, size: 2, text: ctx.t("cmd_state_overview") },
           { type: "paragraph" as const, text: summary.join("\n") },

@@ -57,9 +57,9 @@ async function personalStats(ctx: BotContext) {
     {
       blocks: [
         { type: "heading", size: 1, text: ctx.t("cmd_mystats_title", { name }) },
-        { type: "paragraph", text: ctx.t("cmd_mystats_expand_hint") },
         {
-          type: "expandable_blockquote",
+          type: "details",
+          summary: ctx.t("cmd_mystats_expand_hint"),
           blocks: [
             { type: "heading", size: 2, text: ctx.t("cmd_state_overview") },
             { type: "paragraph", text: ctx.t("cmd_mystats_score", { score: totals.score }) },
