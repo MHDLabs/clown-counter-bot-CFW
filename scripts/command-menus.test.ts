@@ -15,9 +15,15 @@ describe("Telegram command menus", () => {
 
   it("publishes Persian command descriptions for private, group, and admin scopes", () => {
     expect(localizedCommandMenus.fa.private.map(({ command }) => command)).toEqual(["start", "help", "language"]);
-    expect(localizedCommandMenus.fa.group.map(({ command }) => command)).toEqual(commandMenus.group.map(({ command }) => command));
-    expect(localizedCommandMenus.fa.admin.map(({ command }) => command)).toEqual(commandMenus.admin.map(({ command }) => command));
-    expect(localizedCommandMenus.fa.group.every(({ description }) => description.length > 0 && description.length <= 256)).toBe(true);
+    expect(localizedCommandMenus.fa.group.map(({ command }) => command)).toEqual(
+      commandMenus.group.map(({ command }) => command),
+    );
+    expect(localizedCommandMenus.fa.admin.map(({ command }) => command)).toEqual(
+      commandMenus.admin.map(({ command }) => command),
+    );
+    expect(
+      localizedCommandMenus.fa.group.every(({ description }) => description.length > 0 && description.length <= 256),
+    ).toBe(true);
   });
 
   it("does not publish removed commands in any menu", () => {
