@@ -126,15 +126,15 @@ function buildStatsMessage(ctx: BotContext, options: StatsTextOptions) {
 
   return {
     blocks: [
-      { type: "heading" as const, size: 1, text: ctx.t("cmd_state_title", { name: groupName }) },
+      { type: "heading" as const, size: 1 as const, text: ctx.t("cmd_state_title", { name: groupName }) },
       {
         type: "details" as const,
         summary: ctx.t("cmd_state_expand_hint"),
         blocks: [
-          { type: "heading" as const, size: 2, text: ctx.t("cmd_state_overview") },
+          { type: "heading" as const, size: 2 as const, text: ctx.t("cmd_state_overview") },
           { type: "paragraph" as const, text: summary.join("\n") },
           { type: "divider" as const },
-          { type: "heading" as const, size: 2, text: ctx.t("cmd_state_leaderboard") },
+          { type: "heading" as const, size: 2 as const, text: ctx.t("cmd_state_leaderboard") },
           { type: "paragraph" as const, text: ranking.join("\n") },
           ...(pages > 1
             ? [{ type: "footer" as const, text: ctx.t("cmd_state_page", { current: page + 1, total: pages }) }]
