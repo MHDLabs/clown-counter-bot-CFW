@@ -1,6 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
+// Telegram Bot API payloads intentionally use snake_case field names.
+/* eslint-disable camelcase */
+
 const token = process.env["BOT_TOKEN"]; // eslint-disable-line dot-notation -- TypeScript requires bracket access for ProcessEnv index signatures.
 if (!token) throw new Error("BOT_TOKEN is required.");
 
@@ -60,8 +63,8 @@ async function tryRestoreWebhook() {
   try {
     await telegram("setWebhook", {
       url: webhookUrl,
-      "secret_token": webhookSecret,
-      "allowed_updates": ["message", "callback_query"],
+      secret_token: webhookSecret,
+      allowed_updates: ["message", "callback_query"],
     });
     const restored = await telegram("getWebhookInfo");
     if (restored.url !== webhookUrl) return new Error("Telegram webhook URL verification failed after reset.");
@@ -74,7 +77,7 @@ async function tryRestoreWebhook() {
 }
 
 try {
-  await telegram("deleteWebhook", { "drop_pending_updates": false });
+  await telegram("deleteWebhook", { drop_pending_updates: false });
   webhookDisabled = true;
   const pausedInfo = await telegram("getWebhookInfo");
   if ((pausedInfo.pending_update_count ?? 0) !== 0) {
