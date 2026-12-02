@@ -3,26 +3,20 @@ import type { BotCommandScope } from "grammy/types";
 
 import type { BotContext } from "@/lib/bot";
 
-import { groupMembershipHandler } from "./admin/group-membership";
 import { resetStatsCallbacks, resetStatsHandler } from "./admin/resetstats";
 import { setCooldownHandler } from "./admin/setcooldown";
-import { adminStatusCallbacks, adminStatusHandler, adminStatusHyphenAlias } from "./admin/status";
 import { triggerCallbacks, triggerHandlers } from "./admin/triggers";
 import { clownHandlers } from "./group/clown";
 import { clownMediaHandlers } from "./group/clown-media";
-import { clownOfTheDayHandler } from "./group/clownoftheday";
 import { migrateGroupHandler } from "./group/migrate";
 import { personalStatsHandler } from "./group/mystats";
-import { statsCallbacks, statsHandler } from "./group/stats";
-import { stateCallbacks, stateHandler } from "./group/state";
+import { stateHandler, statsCallbacks, statsHandler } from "./group/stats";
+import { adminPanelCloseHandler, panelCloseHandler } from "./panel";
 import { helpCallbacks, helpHandler } from "./static/help";
 import { languageCallbacks, languageHandler } from "./static/language";
-import { privacyHandler } from "./static/privacy";
-import { sourceHandler } from "./static/source";
 import { startHandler } from "./static/start";
-import { adminPanelCloseHandler, ownerPanelCloseHandler, panelCloseHandler } from "./panel";
 
-export type Handler = CallbackQueryHandler | CommandHandler | MessageHandler | UpdateHandler;
+export type Handler = CallbackQueryHandler | CommandHandler | MessageHandler;
 
 export type HandlerFn = (ctx: BotContext) => Promise<unknown>;
 
@@ -51,27 +45,15 @@ export interface CallbackQueryHandler {
   handler: HandlerFn;
 }
 
-export interface UpdateHandler {
-  kind: "update";
-  update: "my_chat_member";
-  handler: MiddlewareFn<BotContext>;
-}
-
 export const handlers: Handler[] = [
   // Private chats
   startHandler,
   helpHandler,
   ...helpCallbacks,
   languageHandler,
-  sourceHandler,
-  privacyHandler,
   ...languageCallbacks,
-  adminStatusHandler,
-  adminStatusHyphenAlias,
-  ...adminStatusCallbacks,
   panelCloseHandler,
   adminPanelCloseHandler,
-  ownerPanelCloseHandler,
 
   // Groups
   ...clownHandlers,
@@ -80,14 +62,11 @@ export const handlers: Handler[] = [
   statsHandler,
   ...statsCallbacks,
   stateHandler,
-  ...stateCallbacks,
   personalStatsHandler,
-  clownOfTheDayHandler,
 
   // Admins
   ...triggerHandlers,
   ...triggerCallbacks,
-  groupMembershipHandler,
   resetStatsHandler,
   ...resetStatsCallbacks,
   setCooldownHandler,

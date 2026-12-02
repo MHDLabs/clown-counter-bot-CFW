@@ -12,7 +12,7 @@ A Persian/English Telegram group bot for fun: clown voting, group statistics, cu
 - Add or remove clown votes with `/clown` and `/unclown`; reply to a member's message in a group.
 - Text and emoji triggers, including 🤡 and 😇.
 - Interactive Persian/English help with `/help` and language selection with `/language`.
-- Paginated group statistics (20 entries per page) with `/stats`, personal statistics with `/mystats`, and Tehran-day clown selection with `/clownoftheday`.
+- Paginated group statistics (20 entries per page) with `/stats`, including totals and the ranked leaderboard, and personal statistics with `/mystats`.
 - Per-group custom GIFs and stickers configured for clown or unclown actions with `/trigger`.
 - List, remove, or clear saved media with `/triggers`; clear-all also removes the preview messages sent by the bot.
 - Configurable vote cooldown and statistics reset for group admins.
@@ -31,11 +31,11 @@ A Persian/English Telegram group bot for fun: clown voting, group statistics, cu
 - `/stats`: Show group statistics
 - In groups, you can target the bot explicitly, for example `/stats@MHDLabs_clownbot`.
 - `/mystats`: Show your stats; reply to a member to view theirs
-- `/clownoftheday`: Pick the clown of the Tehran calendar day
+- `/clowngifs`: Send all configured clown GIFs
+- `/clownstickers`: Send all configured clown stickers
 - `/trigger`: Configure a GIF, animation, or sticker with interactive action buttons
 - `/triggers`: List, remove one, or clear all saved custom media
-- `/privacy`: Show privacy information
-- `/source`: Show the project source
+- Privacy information is available in the More section of `/help`. The source code is in this repository.
 
 ### Group-admin commands
 
@@ -45,13 +45,9 @@ A Persian/English Telegram group bot for fun: clown voting, group statistics, cu
 - `/resetstats`: Start the group statistics reset flow
   Reply to the target member's message when voting. To configure custom media, reply to the GIF or sticker with `/trigger`; after choosing an action, the first selector closes and a fresh status selector opens. All interactive panels have a close button.
 
-### Bot owner panel and group allowlist
+### Bot administrators
 
-Put the bot owner's Telegram ID as the **first entry** in `BOT_ADMIN_IDS`; this ID is shown in the owner panel and whitelist notices. Additional entries are trusted administrators. In a private chat with the bot, use `/admin_status`; Telegram only accepts letters, numbers, and underscores in registered command names, so the requested `/admin-status` spelling is also supported as a manually typed private alias. This is separate from Telegram group-admin status, and only IDs in `BOT_ADMIN_IDS` can use it.
-
-The interactive panel shows registered/active group counts, distinct members with a positive net clown score, and paginated group and leaderboard views. It displays only group/member display names and net scores—not numeric member IDs, voters, or vote history. Whitelist mode is off by default. When enabled, each known active group outside the allowlist receives one deactivation notice with the owner ID, creator channel, and source link; after that, the bot ignores commands and messages in that group. Groups added to the allowlist become active again. Private chats remain available to everyone; the shared public messages use the original upstream wording.
-
-The list contains groups recorded in D1. Telegram membership updates will record new group additions from deployment onward, but Telegram's API does not expose a complete list of the bot's older chats; a pre-existing group may remain unknown until the bot receives an update or records data there.
+By default, Telegram group administrators can manage the bot's group settings. IDs listed in `BOT_ADMIN_IDS` are additionally treated as group administrators for those settings (for example `/setcooldown`, `/trigger`, `/triggers`, and `/resetstats`), even when Telegram does not consider them group administrators. Authorization is enforced by the bot before any setting changes. These IDs do not grant Cloudflare or D1 access.
 
 ## 🚀 Deploy with the Cloudflare button
 
@@ -119,7 +115,7 @@ By default, Telegram group administrators can manage the bot's group settings. T
 }
 ```
 
-This allowlist grants bot-owner access to the private panel and bot/group settings, but not Cloudflare or D1 access. Set `BOT_USERNAME` to the actual Telegram bot username without @. Leave `BOT_READ_ALL_GROUP_MESSAGES` empty to preserve the current Telegram setting, set it to `true` to disable Privacy Mode and receive ordinary group messages, or set it to `false` to enable Privacy Mode. Disabling Privacy Mode lets the bot receive ordinary group messages; do so only with the group's knowledge. Only include trusted IDs, and do not put personal IDs in the public template. The first ID in this list is displayed as the bot owner's ID.
+This list of IDs is treated as group administrators for the bot's group settings, but does not grant Cloudflare or D1 access. Set `BOT_USERNAME` to the actual Telegram bot username without @. Leave `BOT_READ_ALL_GROUP_MESSAGES` empty to preserve the current Telegram setting, set it to `true` to disable Privacy Mode and receive ordinary group messages, or set it to `false` to enable Privacy Mode. Disabling Privacy Mode lets the bot receive ordinary group messages; do so only with the group's knowledge. Only include trusted IDs, and do not put personal IDs in the public template.
 
 ### 4. Add the bot token and deploy
 
@@ -140,11 +136,7 @@ Use the Worker URL printed by Wrangler:
 WORKER_URL=https://<worker>.<subdomain>.workers.dev BOT_TOKEN=<your-token> pnpm set:webhook
 ```
 
-This script registers the webhook at `/telegram`, enables bot-membership updates, and configures Telegram command menus. Set `BOT_READ_ALL_GROUP_MESSAGES` in `wrangler.jsonc` to `true` to disable Telegram Privacy Mode and receive ordinary group messages, `false` to enable Privacy Mode, or leave it empty to preserve the current Telegram setting. Disabling Privacy Mode lets the bot receive more group messages, so enable it only with the group's knowledge. Pass the same value to `pnpm set:webhook` when registering the webhook. Pass the same `BOT_ADMIN_IDS` value so the owner-specific command menu is installed:
-
-```sh
-BOT_ADMIN_IDS=<your-telegram-id> WORKER_URL=https://<worker>.<subdomain>.workers.dev BOT_TOKEN=<your-token> pnpm set:webhook
-```
+This script registers the webhook at `/telegram` and configures Telegram command menus. Set `BOT_READ_ALL_GROUP_MESSAGES` in `wrangler.jsonc` to `true` to disable Telegram Privacy Mode and receive ordinary group messages, `false` to enable Privacy Mode, or leave it empty to preserve the current Telegram setting. Disabling Privacy Mode lets the bot receive more group messages, so enable it only with the group's knowledge. Pass the same value to `pnpm set:webhook` when registering the webhook.
 
 The `/health` endpoint reports Worker liveness; `/ready` also checks that D1 is reachable.
 
@@ -190,7 +182,7 @@ Database migrations live in `drizzle/`. Use `pnpm db:migrate:prod` to apply pend
 - TypeScript, Fluent, Wrangler, and pnpm
 - GitHub Actions for validation and deployment of the upstream repository
 
-Telegram user and group identifiers are stored as text to preserve their full numeric precision. When Telegram upgrades a basic group to a supergroup, the bot migrates votes, settings, media, allowlist membership, and cooldown state to the new chat ID. Vote cooldown enforcement uses a conditional SQLite operation. The current architecture does not require KV or Durable Objects.
+Telegram user and group identifiers are stored as text to preserve their full numeric precision. When Telegram upgrades a basic group to a supergroup, the bot migrates votes, settings, media, and cooldown state to the new chat ID. Vote cooldown enforcement uses a conditional SQLite operation. The current architecture does not require KV or Durable Objects.
 
 ## 🔐 Security
 

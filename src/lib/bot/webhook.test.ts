@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import type { AppDb } from "@/db";
 
 import { handlers } from "@/handlers";
-import { sourceHandler } from "@/handlers/static/source";
 import { Bot, i18nMiddleware, replyToMiddleware } from "@/lib/bot";
 
 function testDatabase(
@@ -294,27 +293,17 @@ describe("grammY Cloudflare webhook", () => {
     expect(JSON.stringify(sendRichMessage?.payload["rich_message"])).toContain("Welcome!");
   });
 
-  it("processes an authenticated /source update with a mocked Telegram API", async () => {
+  it("ignores a removed command update without replying", async () => {
     const bot = new Bot("123456:fake_token", {
       botId: fakeBotInfo.id,
       database: testDatabase(),
       plugins: [i18nMiddleware(), replyToMiddleware],
     });
-    bot.registerHandlers(sourceHandler);
+    bot.registerHandlers(...handlers);
     const calls: { method: string; payload: Record<string, unknown> }[] = [];
     bot.api.config.use(async (_previous, method, payload) => {
       calls.push({ method, payload });
-      const result =
-        method === "getMe"
-          ? fakeBotInfo
-          : method === "sendRichMessage"
-            ? {
-                message_id: 2,
-                date: 1,
-                chat: { id: 10, type: "private", first_name: "Test" },
-                text: String((payload as unknown as Record<string, unknown>)["text"]),
-              }
-            : true;
+      const result = method === "getMe" ? fakeBotInfo : true;
       return { ok: true, result } as never;
     });
     const webhook = webhookCallback(bot, "cloudflare-mod", { secretToken: "test-webhook-secret" });
@@ -337,10 +326,7 @@ describe("grammY Cloudflare webhook", () => {
     );
 
     expect(response.status).toBe(200);
-
-    const sendRichMessage = calls.find((call) => call.method === "sendRichMessage");
-
-    expect(JSON.stringify(sendRichMessage?.payload["rich_message"])).toContain("github.com/haashemi/clown-counter-bot");
+    expect(calls.filter((call) => call.method.startsWith("send"))).toEqual([]);
   });
 
   it.each([

@@ -6,7 +6,6 @@ describe("group migration merge rules", () => {
   it("preserves media and settings while preferring destination values", () => {
     const source = {
       name: "Old group",
-      botMemberStatus: "active" as const,
       gifIds: ["gif-a", "shared"],
       stickerIds: ["sticker-a"],
       unclownGifIds: null,
@@ -16,7 +15,6 @@ describe("group migration merge rules", () => {
     };
     const destination = {
       name: "New group",
-      botMemberStatus: "left" as const,
       gifIds: ["shared", "gif-b"],
       stickerIds: null,
       unclownGifIds: ["angel-gif"],
@@ -27,7 +25,6 @@ describe("group migration merge rules", () => {
 
     expect(mergeGroupSettings(source, destination, "Supergroup")).toEqual({
       name: "Supergroup",
-      botMemberStatus: "active",
       gifIds: ["gif-a", "shared", "gif-b"],
       stickerIds: ["sticker-a"],
       unclownGifIds: ["angel-gif"],
@@ -40,7 +37,6 @@ describe("group migration merge rules", () => {
   it("keeps source settings when the destination has no row", () => {
     const source = {
       name: "Old group",
-      botMemberStatus: "active" as const,
       gifIds: null,
       stickerIds: null,
       unclownGifIds: null,

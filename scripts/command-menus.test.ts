@@ -4,20 +4,23 @@ import { handlers } from "@/handlers";
 
 import { administratorMenu, commandMenus } from "./command-menus.mjs";
 
+// /state is an unpublished compatibility alias for /stats: it is registered
+// but intentionally absent from every Telegram command menu.
+const UNPUBLISHED_ALIASES = new Set(["state"]);
+
 describe("Telegram command menus", () => {
   it("publishes the private commands including language selection", () => {
-    expect(commandMenus.private.map(({ command }) => command)).toEqual([
-      "start",
-      "help",
-      "language",
-      "privacy",
-      "source",
-    ]);
+    expect(commandMenus.private.map(({ command }) => command)).toEqual(["start", "help", "language"]);
   });
 
-  it("adds the owner panel only to the owner-specific private command menu", () => {
-    expect(commandMenus.private.map(({ command }) => command)).not.toContain("admin_status");
-    expect(commandMenus.owner.map(({ command }) => command)).toContain("admin_status");
+  it("does not publish removed commands in any menu", () => {
+    const published = [...commandMenus.private, ...commandMenus.group, ...commandMenus.admin, ...administratorMenu].map(
+      ({ command }) => command,
+    );
+
+    for (const removed of ["admin_status", "clownoftheday", "privacy", "source", "state"]) {
+      expect(published).not.toContain(removed);
+    }
   });
 
   it("publishes group commands and protected settings commands", () => {
@@ -25,10 +28,8 @@ describe("Telegram command menus", () => {
       "help",
       "clown",
       "unclown",
-      "state",
       "stats",
       "mystats",
-      "clownoftheday",
       "clowngifs",
       "clownstickers",
       "setcooldown",
@@ -47,20 +48,17 @@ describe("Telegram command menus", () => {
     expect(new Set(adminNames).size).toBe(adminNames.length);
   });
 
-  it("exposes every registered command in all of its applicable menu scopes", () => {
+  it("exposes every published registered command in all of its applicable menu scopes", () => {
     const names = (items: typeof commandMenus.private) => new Set(items.map(({ command }) => command));
     const privateNames = names(commandMenus.private);
-    const ownerNames = names(commandMenus.owner);
     const groupNames = names(commandMenus.group);
     const adminNames = names(administratorMenu);
     const missing: string[] = [];
 
     for (const handler of handlers) {
-      if (handler.kind !== "command") continue;
+      if (handler.kind !== "command" || UNPUBLISHED_ALIASES.has(handler.name)) continue;
       if (handler.scopes.some((scope) => scope.type === "all_private_chats")) {
-        const available =
-          handler.name === "admin_status" ? ownerNames.has(handler.name) : privateNames.has(handler.name);
-        if (!available) missing.push(`private:${handler.name}`);
+        if (!privateNames.has(handler.name)) missing.push(`private:${handler.name}`);
       }
       if (handler.scopes.some((scope) => scope.type === "all_group_chats")) {
         if (!groupNames.has(handler.name)) missing.push(`group:${handler.name}`);

@@ -1,21 +1,4 @@
-cmd_start = Welcome! I keep playful clown scores for your group. Add me to a group and reply to someone's message with /clown or 🤡 to vote. You can also reply with “clown” or 🤡 if I can see group messages. Change your language with /language. Privacy: /privacy | Source: /source
-
-cmd_privacy =
-    Privacy: D1 stores user and group IDs/display names, vote records with timestamps and point amounts, group settings and cooldowns, custom Telegram media file identifiers, language preferences, bot membership and allowlist state, temporary cooldown-attempt counters with expiry, and message IDs used to clean up custom-media previews, and Telegram update IDs/statuses retained for up to seven days to prevent duplicate processing. The bot does not store a message-history archive. Configured bot administrators can privately view registered group names and current net scores; the panel does not display member IDs, voters, or vote history. The source is available with /source.
-cmd_source =
-    ✨ The Clown Counter is an open-source project!
-
-    This means you can access the full source code, run it on your own server, customize it, or even help improve it.
-
-    🪄 Project repository:
-    https://github.com/haashemi/clown-counter-bot
-
-
-cmd_creator_credit = Project creator: { $creator } — owner ID: { $owner_id }
-
-cmd_creator_channel = Creator channel
-
-cmd_source_repository = View project source
+cmd_start = Welcome! I keep playful clown scores for your group. Add me to a group and reply to someone's message with /clown or 🤡 to vote. You can also reply with “clown” or 🤡 if I can see group messages. Change your language with /language.
 
 cmd_language_prompt = Choose the language for your bot replies:
 
@@ -59,19 +42,6 @@ cmd_unclown = 💀 { $voter } lowered { $clown }'s clown score!
 
 cmd_stats_no_clown = No clown scores have been recorded in this group yet. Be the first! 🤡
 
-cmd_stats_group = 🔥 Top clowns in this group
-    { $clowns }{ $reset }
-
-cmd_stats_group_clown = — { $name}: { $votes } vote(s)
-
-cmd_stats_reset_at = 🕐 Statistics have been counted since { $date }.
-
-cmd_clown_of_the_day_wait = Today's clown has already been chosen. Come back tomorrow! 🤡
-
-cmd_clown_of_the_day_no_users = Nobody has been voted on in this group yet. Record a vote first, then try again.
-
-cmd_clown_of_the_day = 👑 Clown of the day: { $clown } — { $quantity } clown votes!
-
 cmd_clown_gifs_empty = No clowning GIFs are configured in this group. Add some with /setgif.
 
 cmd_clown_stickers_empty = No clowning stickers are configured in this group. Add some with /setsticker.
@@ -109,13 +79,13 @@ help_home_heading = What the bot can do
 
 help_home_voting = Vote by replying to a member's group message.
 
-help_home_group_stats = View the group leaderboard and clown of the day.
+help_home_group_stats = View the group leaderboard.
 
 help_home_personal_stats = View your own or another member's score with /mystats.
 
 help_home_settings = Manage cooldowns, statistics, and custom media.
 
-help_home_footer = Find language, privacy, and source information under More.
+help_home_footer = Find language and privacy information under More.
 
 help_button_home = 🏠 Help
 
@@ -145,9 +115,7 @@ help_vote_footer = Every vote must be sent as a reply to the target member's mes
 
 help_group_heading = Group statistics
 
-help_stats = /state — show this group's status, totals, and ranked leaderboard with medals. /stats — show the basic score table.
-
-help_clown_of_day = /clownoftheday — randomly choose the clown of the day once per Tehran calendar day and add 5–20 votes.
+help_stats = /stats — show this group's totals and ranked leaderboard with medals, including negative scores.
 
 help_group_footer = Statistics and settings are separate for each group.
 
@@ -175,7 +143,8 @@ help_private_heading = Private chat
 
 help_language = /language — save your reply language (English or فارسی).
 
-help_privacy_source = /privacy — data storage. /source — source code. /start — introduction.
+help_privacy =
+    Privacy: D1 stores user and group IDs/display names, vote records with timestamps and point amounts, group settings and cooldowns, custom Telegram media file identifiers, language preferences, temporary cooldown-attempt counters with expiry, and message IDs used to clean up custom-media previews, and Telegram update IDs/statuses retained for up to seven days to prevent duplicate processing. The bot does not store a message-history archive. The source code is available at https://github.com/MHDLabs/clown-counter-bot-CFW
 
 help_footer = Use the buttons on this message to go back or open another section.
 
@@ -192,86 +161,6 @@ cmd_mystats_unavailable = I couldn't identify a user. Reply to a group member's 
 cmd_clown_media_legacy =
     Some saved media use legacy identifiers that Telegram cannot send. Reply to each original GIF or sticker and add it again with /trigger to store a current Telegram file_id.
 cmd_clown_media_send_failed = 😕 Telegram could not send one or more saved media items. Re-add the affected media with the matching setup command.
-
-# Owner-only bot status and group allowlist
-
-admin_title = 🤡 Bot owner panel
-
-admin_metric_groups = Registered groups: { $count }
-
-admin_metric_active_groups = Confirmed active memberships: { $count }
-
-admin_metric_clowns = Distinct members with a positive net clown score this period: { $count }
-
-admin_metric_whitelist = Whitelist mode: { $mode } — allowlisted groups: { $count }
-
-admin_whitelist_enabled = enabled
-
-admin_whitelist_disabled = disabled
-
-admin_groups_title = Known bot groups
-
-admin_groups_empty = No groups are recorded yet. New group additions will be tracked automatically from now on.
-
-admin_groups_note = Select a group to view its leaderboard or change its allowlist entry. Numeric IDs are not displayed. Telegram does not provide a list of older chats, so a group may remain unknown until the bot receives an update there.
-
-admin_group_unnamed = Unnamed group
-
-admin_group_active = Active member
-
-admin_group_inactive = Not a member
-
-admin_group_unknown = Unknown status
-
-admin_group_line = { $name } — { $status } — whitelist: { $whitelist }
-
-admin_group_membership = Bot membership: { $status }
-
-admin_group_allowlist = Whitelist access: { $status }
-
-admin_group_clowns_title = Current-period clowns by net score
-
-admin_clown_line = { $name } — net score: { $score }
-
-admin_group_no_clowns = No member has a positive net score in the current period.
-
-admin_group_privacy_note = Only display names and net scores are shown; no IDs, voters, or vote timestamps are exposed.
-
-admin_group_missing = This group is no longer present in the bot database.
-
-admin_page = Page { $current } of { $total }
-
-admin_button_groups = Group list
-
-admin_button_home = Back to panel
-
-admin_button_previous = Previous
-
-admin_button_next = Next
-
-admin_button_allow_group = Add to whitelist
-
-admin_button_remove_group = Remove from whitelist
-
-admin_button_enable_whitelist = Enable whitelist
-
-admin_button_disable_whitelist = Disable whitelist
-
-admin_button_creator_channel = Creator channel
-
-admin_creator = Project creator: { $creator } — bot owner ID: { $owner_id }
-
-admin_whitelist_needs_group = Add at least one group to the allowlist before enabling whitelist mode.
-
-admin_group_not_active = Telegram confirms that the bot is no longer a member of this group. Re-add it before allowlisting.
-
-admin_error = The panel could not be loaded. Please try again shortly.
-
-
-
-cmd_stats_group_page = Page { $current } of { $total }
-
-# Custom GIF/sticker triggers
 
 cmd_trigger_usage =
     🪄 Reply to a GIF, animation, or sticker with /trigger to choose whether it adds or removes a clown point.
@@ -340,24 +229,6 @@ trigger_not_found = This saved media trigger could not be found.
 trigger_stale_media = A saved { $media } could not be previewed. You can still remove it with the button.
 
 
-# Public owner identity and whitelist notices
-
-whitelist_group_disabled =
-    🚫 The bot has been disabled in this group.
-
-    Group whitelist mode is enabled, but this group is not on the allowlist. The bot will not process commands or group messages here. The bot owner can restore access by adding this group to the allowlist.
-
-    Project creator: { $creator }
-    Bot owner ID: { $owner_id }
-    Creator channel: { $channel }
-    Project source: { $repository }
-
-
-whitelist_button_source = 🧩 Project source
-
-whitelist_button_channel = 📢 Creator channel
-
-
 trigger_gone = 😐 The replied GIF or sticker is no longer available. Run /trigger on it again.
 
 triggers_btn_delete = { $action ->
@@ -393,11 +264,11 @@ cmd_state_participants = 👥 Members recorded in this period: { $count }
 cmd_state_clown_points = 🤡 Total clown points added: { $count }
 cmd_state_unclown_points = 😇 Total points removed: { $count }
 cmd_state_net = ⚖️ Group net score: { $score }
-cmd_state_ranked = 🏆 Members with a positive net score: { $count }
+cmd_state_ranked = 🏆 Members on the leaderboard: { $count }
+
 cmd_state_since = 🕐 Current period started: { $date }
 cmd_state_leaderboard = 🏆 Group clown leaderboard
 cmd_state_rank_line = { $rank } { $name } — { $score } points
-cmd_state_empty = Nobody has a positive net score yet. Make the first clown! 🤡
 cmd_state_page = Page { $current } of { $total }
 cmd_state_previous = Previous
 cmd_state_next = Next

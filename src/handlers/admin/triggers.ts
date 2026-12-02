@@ -5,12 +5,10 @@ import { GrammyError, InlineKeyboard } from "grammy";
 
 import type { CallbackQueryHandler, CommandHandler } from "@/handlers";
 import type { BotContext } from "@/lib/bot";
-import type { GroupPatch } from "@/lib/utils";
 
 import { schema } from "@/db";
 import { isAdmin } from "@/lib/bot";
 import { getLegacyMediaId, getSendableMediaIds, matchesStoredMediaId } from "@/lib/file-id/storage";
-import { saveGroup } from "@/lib/utils";
 
 const MAX_PER_KIND = 3;
 const MEDIA_LOCK_MS = 30_000;
@@ -146,14 +144,18 @@ async function loadGroup(ctx: BotContext) {
   });
 }
 
-async function saveBuckets(ctx: BotContext, patch: GroupPatch) {
+type MediaPatch = Partial<Pick<typeof schema.groups.$inferInsert, Bucket>>;
+
+async function saveBuckets(ctx: BotContext, patch: MediaPatch) {
   if (!ctx.chat) return;
 
-  await saveGroup(ctx.db, {
-    chatId: ctx.chat.id,
-    name: ctx.chat.title,
-    patch,
-  });
+  await ctx.db
+    .insert(schema.groups)
+    .values({ id: String(ctx.chat.id), name: ctx.chat.title, ...patch })
+    .onConflictDoUpdate({
+      target: schema.groups.id,
+      set: patch,
+    });
 }
 
 async function withMediaWriteLock<T>(ctx: BotContext, operation: () => Promise<T>): Promise<T> {
@@ -315,14 +317,6 @@ async function applyChoice(ctx: BotContext) {
       allow_sending_without_reply: true,
     },
     reply_markup: promptKeyboard(ctx, action),
-  });
-}
-
-export function removeStoredMediaIds(values: readonly string[], legacyId: string): string[] {
-  return values.filter((storedId) => {
-    const isLegacyId = storedId.length > 0 && [...storedId].every((character) => character >= "0" && character <= "9");
-    const storedLegacyId = isLegacyId ? storedId : getLegacyMediaId(storedId);
-    return storedLegacyId !== legacyId;
   });
 }
 
