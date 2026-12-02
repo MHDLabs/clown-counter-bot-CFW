@@ -58,11 +58,13 @@ async function personalStats(ctx: BotContext) {
       blocks: [
         { type: "heading", size: 1, text: ctx.t("cmd_mystats_title", { name }) },
         {
-          type: "list",
-          items: [
-            { blocks: [{ type: "paragraph", text: ctx.t("cmd_mystats_score", { score: totals.score }) }] },
-            { blocks: [{ type: "paragraph", text: ctx.t("cmd_mystats_received", { received: totals.received }) }] },
-            { blocks: [{ type: "paragraph", text: ctx.t("cmd_mystats_removed", { removed: totals.removed }) }] },
+          type: "details",
+          summary: ctx.t("cmd_mystats_expand_hint"),
+          blocks: [
+            { type: "heading", size: 2, text: ctx.t("cmd_state_overview") },
+            { type: "paragraph", text: ctx.t("cmd_mystats_score", { score: totals.score }) },
+            { type: "paragraph", text: ctx.t("cmd_mystats_received", { received: totals.received }) },
+            { type: "paragraph", text: ctx.t("cmd_mystats_removed", { removed: totals.removed }) },
           ],
         },
       ],

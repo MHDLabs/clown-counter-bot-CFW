@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { handlers } from "@/handlers";
 
-import { administratorMenu, commandMenus } from "./command-menus.mjs";
+import { administratorMenu, commandMenus, localizedCommandMenus } from "./command-menus.mjs";
 
 // /state is an unpublished compatibility alias for /stats: it is registered
 // but intentionally absent from every Telegram command menu.
@@ -11,6 +11,19 @@ const UNPUBLISHED_ALIASES = new Set(["state"]);
 describe("Telegram command menus", () => {
   it("publishes the private commands including language selection", () => {
     expect(commandMenus.private.map(({ command }) => command)).toEqual(["start", "help", "language"]);
+  });
+
+  it("publishes Persian command descriptions for private, group, and admin scopes", () => {
+    expect(localizedCommandMenus.fa.private.map(({ command }) => command)).toEqual(["start", "help", "language"]);
+    expect(localizedCommandMenus.fa.group.map(({ command }) => command)).toEqual(
+      commandMenus.group.map(({ command }) => command),
+    );
+    expect(localizedCommandMenus.fa.admin.map(({ command }) => command)).toEqual(
+      commandMenus.admin.map(({ command }) => command),
+    );
+    expect(
+      localizedCommandMenus.fa.group.every(({ description }) => description.length > 0 && description.length <= 256),
+    ).toBe(true);
   });
 
   it("does not publish removed commands in any menu", () => {

@@ -18,7 +18,7 @@ cmd_clown_usage = Reply to a group member's message with /clown or 🤡 to cast 
 
 cmd_clown_wait = Please wait { $waitMin } more minute(s) before voting again.
 
-cmd_clown = 🤡 { $clown } was clowned by { $voter }!
+cmd_clown = 🤡 *{ $clown }* was clowned by *{ $voter }*\!
 
 cmd_clown_timeout_owner = You're the group owner and still this clowned? Imagine the rest of the group! 😏
 
@@ -38,7 +38,7 @@ cmd_unclown_usage = Reply to a group member's message with /unclown or 😇 to l
 
 cmd_unclown_wait = ⏳ Wait { $waitMin } more minute(s) before your next reverse vote.
 
-cmd_unclown = 💀 { $voter } lowered { $clown }'s clown score!
+cmd_unclown = 💀 { $voter } lowered { $clown }'s clown score\!
 
 cmd_stats_no_clown = No clown scores have been recorded in this group yet. Be the first! 🤡
 
@@ -141,6 +141,8 @@ help_custom_unclown_media = The same /trigger command configures media for both 
 
 help_private_heading = Private chat
 
+help_privacy_expand_hint = 🔒 Expand to view privacy details and stored data.
+
 help_language = /language — save your reply language (English or فارسی).
 
 help_privacy =
@@ -155,6 +157,8 @@ cmd_mystats_score = Net clown score: { $score }
 cmd_mystats_received = Points added: { $received }
 
 cmd_mystats_removed = Points removed: { $removed }
+
+cmd_mystats_expand_hint = Expand to view the full statistics.
 
 cmd_mystats_unavailable = I couldn't identify a user. Reply to a group member's message with this command.
 
@@ -260,6 +264,8 @@ panel_close = ✖ Close
 # Group state and ranked leaderboard
 cmd_state_title = 📊 Group status: { $name }
 cmd_state_unnamed_group = Group
+cmd_state_expand_hint = Expand to view group statistics and the member list.
+cmd_state_overview = 📊 Statistics overview
 cmd_state_participants = 👥 Members recorded in this period: { $count }
 cmd_state_clown_points = 🤡 Total clown points added: { $count }
 cmd_state_unclown_points = 😇 Total points removed: { $count }

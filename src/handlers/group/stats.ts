@@ -105,7 +105,7 @@ interface StatsTextOptions {
   resetAt?: Date | null | undefined;
 }
 
-function buildStatsText(ctx: BotContext, options: StatsTextOptions): string {
+function buildStatsMessage(ctx: BotContext, options: StatsTextOptions) {
   const { groupName, totals, rankedCount, rows, page, pages, resetAt } = options;
   const summary = [
     ctx.t("cmd_state_participants", { count: totals.participants }),
@@ -124,15 +124,26 @@ function buildStatsText(ctx: BotContext, options: StatsTextOptions): string {
     }),
   );
 
-  return [
-    ctx.t("cmd_state_title", { name: groupName }),
-    "",
-    ...summary,
-    "",
-    ctx.t("cmd_state_leaderboard"),
-    ...ranking,
-    ...(pages > 1 ? ["", ctx.t("cmd_state_page", { current: page + 1, total: pages })] : []),
-  ].join("\n");
+  return {
+    blocks: [
+      { type: "heading" as const, size: 1, text: ctx.t("cmd_state_title", { name: groupName }) },
+      {
+        type: "details" as const,
+        summary: ctx.t("cmd_state_expand_hint"),
+        blocks: [
+          { type: "heading" as const, size: 2, text: ctx.t("cmd_state_overview") },
+          { type: "paragraph" as const, text: summary.join("\n") },
+          { type: "divider" as const },
+          { type: "heading" as const, size: 2, text: ctx.t("cmd_state_leaderboard") },
+          { type: "paragraph" as const, text: ranking.join("\n") },
+          ...(pages > 1
+            ? [{ type: "footer" as const, text: ctx.t("cmd_state_page", { current: page + 1, total: pages }) }]
+            : []),
+        ],
+      },
+    ],
+    is_rtl: ctx.locale === "fa",
+  };
 }
 
 async function renderStats(
@@ -169,7 +180,7 @@ async function renderStats(
     return await ctx.richReply(text, { reply_markup: closeKeyboard });
   }
 
-  const text = buildStatsText(ctx, {
+  const richMessage = buildStatsMessage(ctx, {
     groupName: ctx.chat.title ?? ctx.t("cmd_state_unnamed_group"),
     totals,
     rankedCount: leaderboard.total,
@@ -181,15 +192,12 @@ async function renderStats(
   const replyMarkup = statsKeyboard(ctx, leaderboard.page, leaderboard.pages);
 
   if (message) {
-    return await ctx.editRichMessage({
-      chatId: message.chat.id,
-      messageId: message.message_id,
-      text,
-      options: { reply_markup: replyMarkup },
+    return await ctx.api.editMessageText(message.chat.id, message.message_id, richMessage, {
+      reply_markup: replyMarkup,
     });
   }
 
-  return await ctx.richReply(text, { reply_markup: replyMarkup });
+  return await ctx.api.sendRichMessage(ctx.chat.id, richMessage, { reply_markup: replyMarkup });
 }
 
 async function groupStats(ctx: BotContext) {
