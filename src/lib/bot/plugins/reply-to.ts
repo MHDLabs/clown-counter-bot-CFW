@@ -24,8 +24,10 @@ export interface ReplyToFlavor {
   replyTo: (msg: Message | undefined, text: string) => Promise<RichReplyResult>;
 }
 
+const MARKDOWN_V2_SPECIALS = new Set(["_", "*", "[", "]", "(", ")", "~", "\u0060", ">", "#", "+", "-", "=", "|", "{", "}", ".", "!", "\\"]);
+
 export function escapeMarkdownV2(value: string): string {
-  return value.replace(/([_*\[\]()~`>#+\-=|{}.!\\])/g, "\\$1");
+  return [...value].map((character) => (MARKDOWN_V2_SPECIALS.has(character) ? "\\" + character : character)).join("");
 }
 
 function inputRichMessage(ctx: BotContext, text: string) {
