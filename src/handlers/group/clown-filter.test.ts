@@ -2,9 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { BotContext } from "@/lib/bot";
 
-import { isClownCall } from "@/handlers/group/clown-filter";
-
-import { parseFileId } from "./index";
+import { isClownCall } from "./clown-filter";
 
 function syntheticFileId(): string {
   const data = new Uint8Array(26);
@@ -31,22 +29,14 @@ function syntheticFileId(): string {
   }
 
   return btoa(String.fromCharCode(...packed))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
     .replace(/[=]+$/g, "");
 }
 
-const fileId = syntheticFileId();
-const parsedId = "9007199254740995";
-
-describe("Workers-safe Telegram file IDs", () => {
-  it("parses a 64-bit document ID without Node Buffer APIs", () => {
-    const parsed = parseFileId(fileId);
-
-    expect(parsed.kind).toBe("document");
-    expect(parsed.id).toBe(9007199254740995n);
-    expect(parsed.typeDetailed).toBe("document");
-  });
+describe("clown call triggers", () => {
+  const fileId = syntheticFileId();
+  const parsedId = "9007199254740995";
 
   it.each([
     [{ gifIds: [parsedId], stickerIds: null, unclownGifIds: null, unclownStickerIds: null }, "animation", "clown"],

@@ -38,15 +38,3 @@ export const adminPanelCloseHandler: CallbackQueryHandler = {
     return await closeMessage(ctx);
   },
 };
-
-export const ownerPanelCloseHandler: CallbackQueryHandler = {
-  kind: "callback_query",
-  data: "panel:close:owner",
-  handler: async (ctx) => {
-    const allowed = ctx.chat?.type === "private" && Boolean(ctx.from && ctx.botAdminIds?.has(String(ctx.from.id)));
-    if (!allowed) {
-      return await ctx.answerCallbackQuery({ text: ctx.t("cmd_admin_only"), show_alert: true });
-    }
-    return await closeMessage(ctx);
-  },
-};

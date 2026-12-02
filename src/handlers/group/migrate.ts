@@ -7,7 +7,6 @@ import { schema } from "@/db";
 
 interface GroupSnapshot {
   name: string | null;
-  botMemberStatus: "active" | "kicked" | "left" | null;
   gifIds: string[] | null;
   stickerIds: string[] | null;
   unclownGifIds: string[] | null;
@@ -31,7 +30,6 @@ interface GroupMigration {
 interface MigrationState {
   source: GroupSnapshot | undefined;
   destination: GroupSnapshot | undefined;
-  sourceAllowlist: { groupId: string }[];
   sourceAttempts: CooldownAttempt[];
   destinationAttempts: CooldownAttempt[];
 }
@@ -47,14 +45,6 @@ function mergeResetAt(source: Date | null, destination: Date | null | undefined)
 
   if (sourceTime === null && destinationTime === null) return null;
   return new Date(Math.max(sourceTime ?? Number.NEGATIVE_INFINITY, destinationTime ?? Number.NEGATIVE_INFINITY));
-}
-
-function mergeMembershipStatus(
-  source: GroupSnapshot["botMemberStatus"],
-  destination: GroupSnapshot["botMemberStatus"] | undefined,
-): GroupSnapshot["botMemberStatus"] {
-  if (source === "active" || destination === "active") return "active";
-  return destination ?? source;
 }
 
 function mergeGroupName(
@@ -88,7 +78,6 @@ export function mergeGroupSettings(
 ): GroupSnapshot {
   return {
     name: mergeGroupName(source.name, destination, destinationName),
-    botMemberStatus: mergeMembershipStatus(source.botMemberStatus, destination?.botMemberStatus),
     ...mergeGroupMedia(source, destination),
     resetAt: mergeResetAt(source.resetAt, destination?.resetAt ?? null),
     cooldown: mergeCooldown(source.cooldown, destination),
@@ -135,18 +124,13 @@ function migrationFor(ctx: BotContext): GroupMigration | null {
 
 async function loadMigrationState(ctx: BotContext, migration: GroupMigration): Promise<MigrationState> {
   const { sourceId, destinationId } = migration;
-  const [source, destination, sourceAllowlist, sourceAttempts, destinationAttempts] = await Promise.all([
+  const [source, destination, sourceAttempts, destinationAttempts] = await Promise.all([
     ctx.db.query.groups.findFirst({
       where: (fields, operators) => operators.eq(fields.id, sourceId),
     }),
     ctx.db.query.groups.findFirst({
       where: (fields, operators) => operators.eq(fields.id, destinationId),
     }),
-    ctx.db
-      .select({ groupId: schema.allowedGroups.groupId })
-      .from(schema.allowedGroups)
-      .where(eq(schema.allowedGroups.groupId, sourceId))
-      .limit(1),
     ctx.db
       .select({
         voterId: schema.clownCooldownAttempts.voterId,
@@ -165,23 +149,16 @@ async function loadMigrationState(ctx: BotContext, migration: GroupMigration): P
       .where(eq(schema.clownCooldownAttempts.groupId, destinationId)),
   ]);
 
-  return { source, destination, sourceAllowlist, sourceAttempts, destinationAttempts };
+  return { source, destination, sourceAttempts, destinationAttempts };
 }
 
 function migrationStatements(ctx: BotContext, migration: GroupMigration, state: MigrationState) {
-  const { source, destination, sourceAllowlist, sourceAttempts, destinationAttempts } = state;
+  const { source, destination, sourceAttempts, destinationAttempts } = state;
   const { sourceId, destinationId, destinationName } = migration;
   if (!source) return null;
 
   const merged = mergeGroupSettings(source, destination, destinationName);
   const attempts = mergeCooldownAttempts(sourceAttempts, destinationAttempts);
-  const allowlistStatements =
-    sourceAllowlist.length > 0
-      ? ([
-          ctx.db.insert(schema.allowedGroups).values({ groupId: destinationId }).onConflictDoNothing(),
-          ctx.db.delete(schema.allowedGroups).where(eq(schema.allowedGroups.groupId, sourceId)),
-        ] as const)
-      : ([] as const);
 
   const attemptStatements =
     attempts.length > 0
@@ -208,7 +185,6 @@ function migrationStatements(ctx: BotContext, migration: GroupMigration, state: 
         set: merged,
       }),
     ctx.db.update(schema.clownVotes).set({ groupId: destinationId }).where(eq(schema.clownVotes.groupId, sourceId)),
-    ...allowlistStatements,
     ...attemptStatements,
     ctx.db.delete(schema.clownCooldownAttempts).where(eq(schema.clownCooldownAttempts.groupId, sourceId)),
     ctx.db.delete(schema.groups).where(eq(schema.groups.id, sourceId)),

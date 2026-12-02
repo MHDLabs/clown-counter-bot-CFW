@@ -1,12 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
-const token = process.env.BOT_TOKEN;
+const token = process.env["BOT_TOKEN"]; // eslint-disable-line dot-notation -- TypeScript requires bracket access for ProcessEnv index signatures.
 if (!token) throw new Error("BOT_TOKEN is required.");
 
 const telegramBase = `https://api.telegram.org/bot${token}`;
 const webhookSecret = createHash("sha256").update(`clown-counter-webhook:${token}`).digest("hex");
 
+/** @param {string} method @param {Record<string, unknown>} [payload] @returns {Promise<any>} */
 async function telegram(method, payload = {}) {
   const response = await fetch(`${telegramBase}/${method}`, {
     method: "POST",
@@ -20,6 +21,7 @@ async function telegram(method, payload = {}) {
   return result.result;
 }
 
+/** @param {string} sql @returns {any} */
 function d1(sql) {
   const output = execFileSync(
     "pnpm",
@@ -29,6 +31,7 @@ function d1(sql) {
   return JSON.parse(output);
 }
 
+/** @param {any} response @returns {any} */
 function firstResult(response) {
   if (Array.isArray(response)) return response[0]?.results?.[0];
   return response?.results?.[0];
@@ -47,6 +50,27 @@ if ((webhookInfo.pending_update_count ?? 0) !== 0) {
 
 let webhookDisabled = false;
 let resetError;
+let restoreError;
+
+// Runs outside the try/finally below and never throws, so a restore failure
+// cannot obscure the reset failure: both are reported after the finally block.
+async function tryRestoreWebhook() {
+  try {
+    await telegram("setWebhook", {
+      url: webhookUrl,
+      secret_token: webhookSecret,
+      allowed_updates: ["message", "callback_query"],
+    });
+    const restored = await telegram("getWebhookInfo");
+    if (restored.url !== webhookUrl) return new Error("Telegram webhook URL verification failed after reset.");
+    console.log("Telegram webhook restored and verified.");
+    return undefined;
+  } catch (error) {
+    console.error("CRITICAL: could not restore Telegram webhook automatically.", error);
+    return error;
+  }
+}
+
 try {
   await telegram("deleteWebhook", { drop_pending_updates: false });
   webhookDisabled = true;
@@ -59,7 +83,6 @@ try {
 
   const tables = [
     "clown_votes",
-    "allowed_groups",
     "clown_cooldown_attempts",
     "webhook_updates",
     "user_preferences",
@@ -83,21 +106,14 @@ try {
 } catch (error) {
   resetError = error;
 } finally {
-  if (webhookDisabled) {
-    try {
-      await telegram("setWebhook", {
-        url: webhookUrl,
-        secret_token: webhookSecret,
-        allowed_updates: ["message", "callback_query", "my_chat_member"],
-      });
-      const restored = await telegram("getWebhookInfo");
-      if (restored.url !== webhookUrl) throw new Error("Telegram webhook URL verification failed after reset.");
-      console.log("Telegram webhook restored and verified.");
-    } catch (restoreError) {
-      console.error("CRITICAL: could not restore Telegram webhook automatically.", restoreError);
-      throw restoreError;
-    }
-  }
+  // Never throw from finally: a restore failure must not obscure the reset failure, and vice versa.
+  if (webhookDisabled) restoreError = await tryRestoreWebhook();
 }
 
+if (resetError && restoreError) {
+  throw new Error(
+    `Production reset failed (${resetError instanceof Error ? resetError.message : String(resetError)}) and the Telegram webhook could not be restored (${restoreError instanceof Error ? restoreError.message : String(restoreError)}). Restore the webhook manually.`,
+  );
+}
 if (resetError) throw resetError;
+if (restoreError) throw restoreError;

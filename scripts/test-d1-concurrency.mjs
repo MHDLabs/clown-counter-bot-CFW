@@ -198,21 +198,6 @@ const positiveClowns = await command(`SELECT COUNT(*) AS total FROM (
 if (positiveClowns[0].results[0].total !== 1)
   throw new Error("Current-period positive clown leaderboard returned an unexpected count");
 
-await command(`UPDATE groups SET bot_member_status='active' WHERE id='${group}'`);
-await command(`INSERT INTO bot_settings(key,value) VALUES('group_whitelist_enabled','enabled')
-  ON CONFLICT(key) DO UPDATE SET value=excluded.value`);
-await command(`INSERT OR REPLACE INTO allowed_groups(group_id) VALUES('${group}')`);
-const membershipStatus = await command(`SELECT bot_member_status FROM groups WHERE id='${group}'`);
-const whitelistMode = await command(`SELECT value FROM bot_settings WHERE key='group_whitelist_enabled'`);
-const allowlistEntry = await command(`SELECT group_id FROM allowed_groups WHERE group_id='${group}'`);
-if (membershipStatus[0].results[0].bot_member_status !== "active")
-  throw new Error("Bot membership status was not persisted");
-if (whitelistMode[0].results[0].value !== "enabled" || allowlistEntry[0].results[0].group_id !== group)
-  throw new Error("Group whitelist settings were not persisted");
-await command(`DELETE FROM allowed_groups WHERE group_id='${group}'`);
-await command(`DELETE FROM bot_settings WHERE key='group_whitelist_enabled'`);
-await command(`UPDATE groups SET bot_member_status=NULL WHERE id='${group}'`);
-
 const webhookUpdateId = 2_000_000_001;
 await command(`DELETE FROM webhook_updates WHERE update_id=${webhookUpdateId}`);
 const claimUpdate = `INSERT INTO webhook_updates(update_id,status,updated_at)
@@ -233,5 +218,5 @@ if ((repeatedClaim[0].results?.length ?? 0) !== 0) {
 await command(`DELETE FROM webhook_updates WHERE update_id=${webhookUpdateId}`);
 
 console.log(
-  "D1 vote/daily-award concurrency, cooldown boundary, third-attempt strike counting/expiry/group isolation, Tehran day boundary, group/personal/current-period statistics, membership tracking, whitelist persistence, webhook update idempotency, and 64-bit text IDs passed.",
+  "D1 vote concurrency, cooldown boundary, third-attempt strike counting/expiry/group isolation, Tehran day boundary, group/personal/current-period statistics, webhook update idempotency, and 64-bit text IDs passed.",
 );

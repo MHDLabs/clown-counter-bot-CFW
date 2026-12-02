@@ -74,7 +74,7 @@ function helpBlocks(ctx: BotContext, page: HelpPage) {
     case "group":
       return [
         heading(ctx, "help_group_heading", 1),
-        list(ctx, ["help_stats", "help_clown_of_day"]),
+        list(ctx, ["help_stats"]),
         { type: "footer" as const, text: ctx.t("help_group_footer") },
       ];
 
@@ -92,7 +92,7 @@ function helpBlocks(ctx: BotContext, page: HelpPage) {
       ];
 
     case "account":
-      return [heading(ctx, "help_private_heading", 1), list(ctx, ["help_language", "help_privacy_source"])];
+      return [heading(ctx, "help_private_heading", 1), list(ctx, ["help_language", "help_privacy"])];
   }
 }
 

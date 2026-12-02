@@ -15,6 +15,7 @@ async function sendClownMedia(ctx: BotContext, kind: ClownMediaKind) {
   const chatId = ctx.chat.id;
 
   const group = await ctx.db.query.groups.findFirst({
+    columns: { gifIds: true, stickerIds: true },
     where: (fields, operators) => operators.eq(fields.id, String(message.chat.id)),
   });
   const storedIds: string[] = kind === "gif" ? (group?.gifIds ?? []) : (group?.stickerIds ?? []);
