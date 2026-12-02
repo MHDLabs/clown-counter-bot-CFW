@@ -53,8 +53,8 @@ export function escapeMarkdownV2(value: string): string {
 }
 
 function inputRichMessage(ctx: BotContext, text: string) {
-  const lines = text.split(/\\r?\\n/).filter((line) => line.replace(/\\u200f/g, "").length > 0);
-  const blocks = (lines.length ? lines : ["\\u200f"]).map((line) => ({
+  const lines = text.split(/\r?\n/).filter((line) => line.replace(/\u200f/g, "").length > 0);
+  const blocks = (lines.length ? lines : ["\u200f"]).map((line) => ({
     type: "paragraph" as const,
     text: line,
   }));
