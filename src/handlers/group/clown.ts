@@ -4,6 +4,7 @@ import { and, desc, eq, lte, sql } from "drizzle-orm";
 
 import type { CommandHandler, Handler, MessageHandler } from "@/handlers";
 import type { BotContext } from "@/lib/bot";
+import { escapeMarkdownV2 } from "@/lib/bot/plugins/reply-to";
 
 import { schema } from "@/db";
 
@@ -185,7 +186,18 @@ async function voteHandler(ctx: BotContext, quantity: -1 | 1) {
     return await reply(ctx.t(`${prefix}_wait`, { waitMin: Math.max(1, state.waitMin) }));
   }
 
-  return await reply(ctx.t(prefix, { clown: clown.name, voter: voter.name }));
+  return await ctx.api.sendMessage(
+    group.id,
+    ctx.t(prefix, { clown: escapeMarkdownV2(clown.name), voter: escapeMarkdownV2(voter.name) }),
+    {
+      parse_mode: "MarkdownV2",
+      reply_parameters: {
+        message_id: messageId,
+        chat_id: group.id,
+        allow_sending_without_reply: true,
+      },
+    },
+  );
 }
 
 function clownHandler(ctx: BotContext) {

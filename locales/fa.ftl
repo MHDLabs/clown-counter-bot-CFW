@@ -11,7 +11,7 @@ cmd_clown_is_bot = 🥰 عزیزم، اینی که می‌خوای دلقکش ک
 cmd_clown_is_you = دا؟ خودت رو می‌خوای دلقک کنی؟ چرا آخه؟ هم صحبت نیاز داری؟ کاری از دست ما بر میاد؟ 😭
 cmd_clown_usage = برای ثبت رأی دلقکی، روی پیام یکی از اعضای گروه پاسخ بده و /clown یا 🤡 را بفرست.
 cmd_clown_wait = ⏳ هنوز زوده! { $waitMin } دقیقه دیگه می‌تونی دلقک کنی.
-cmd_clown = {"\u200F"}🤡 { $clown } توسط { $voter } دلقک شد!
+cmd_clown = {"\u200F"}🤡 *{ $clown }* توسط *{ $voter }* دلقک شد\!
 
 # Unclown command
 cmd_unclown_is_me = 🤫 در تلاشی سطح منو بیاری پایین؟ فکر کردی من کم دلقکم؟ من خیلی دلقکم!
@@ -216,6 +216,8 @@ help_custom_unclown_media = همان دستور /trigger برای هر دو عم
 
 help_private_heading = گفت‌وگوی خصوصی
 
+help_privacy_expand_hint = 🔒 برای مشاهدهٔ جزئیات حریم خصوصی و داده‌های ذخیره‌شده، باز کنید.
+
 help_language = /language — ذخیرهٔ زبان پاسخ‌ها (فارسی یا English).
 
 help_privacy =
@@ -244,6 +246,8 @@ cmd_mystats_score = امتیاز خالص دلقکی: { $score }
 cmd_mystats_received = امتیازهای اضافه‌شده: { $received }
 
 cmd_mystats_removed = امتیازهای کم‌شده: { $removed }
+
+cmd_mystats_expand_hint = برای دیدن جزئیات آمار، این بخش را باز کنید.
 
 cmd_mystats_unavailable = کاربر هدف مشخص نیست. دستور را در پاسخ به پیام یک عضو بفرستید.
 
@@ -289,6 +293,8 @@ panel_close = ✖ بستن
 # Group state and ranked leaderboard
 cmd_state_title = 📊 وضعیت گروه { $name }
 cmd_state_unnamed_group = گروه
+cmd_state_expand_hint = برای مشاهدهٔ آمار و فهرست اعضا، این بخش را باز کنید.
+cmd_state_overview = 📊 خلاصهٔ آمار
 cmd_state_participants = 👥 اعضای ثبت‌شده در آمار این دوره: { $count }
 cmd_state_clown_points = 🤡 مجموع امتیازهای دلقکی: { $count }
 cmd_state_unclown_points = 😇 مجموع امتیازهای کم‌شده: { $count }

@@ -24,6 +24,10 @@ export interface ReplyToFlavor {
   replyTo: (msg: Message | undefined, text: string) => Promise<RichReplyResult>;
 }
 
+export function escapeMarkdownV2(value: string): string {
+  return value.replace(/([_*\[\]()~`>#+\-=|{}.!\\])/g, "\\$1");
+}
+
 function inputRichMessage(ctx: BotContext, text: string) {
   const lines = text.split(/\r?\n/).filter((line) => line.replace(/\u200f/g, "").length > 0);
   const blocks = (lines.length ? lines : ["\u200f"]).map((line) => ({

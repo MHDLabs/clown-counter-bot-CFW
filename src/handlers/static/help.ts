@@ -92,7 +92,15 @@ function helpBlocks(ctx: BotContext, page: HelpPage) {
       ];
 
     case "account":
-      return [heading(ctx, "help_private_heading", 1), list(ctx, ["help_language", "help_privacy"])];
+      return [
+        heading(ctx, "help_private_heading", 1),
+        list(ctx, ["help_language"]),
+        { type: "paragraph" as const, text: ctx.t("help_privacy_expand_hint") },
+        {
+          type: "expandable_blockquote" as const,
+          blocks: [{ type: "paragraph" as const, text: ctx.t("help_privacy") }],
+        },
+      ];
   }
 }
 

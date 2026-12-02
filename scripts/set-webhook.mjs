@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
-import { administratorMenu, commandMenus } from "./command-menus.mjs";
+import { administratorMenu, commandMenus, localizedCommandMenus } from "./command-menus.mjs";
 
 const token = process.env["BOT_TOKEN"];
 const workerUrl = process.env["WORKER_URL"];
@@ -114,4 +114,25 @@ reportWebhookStatus("after registration", webhookInfo);
 await telegram("setMyCommands", { commands: commandMenus.private, scope: { type: "all_private_chats" } });
 await telegram("setMyCommands", { commands: commandMenus.group, scope: { type: "all_group_chats" } });
 await telegram("setMyCommands", { commands: administratorMenu, scope: { type: "all_chat_administrators" } });
-console.log("Telegram webhook and command menus configured successfully.");
+
+for (const [languageCode, menus] of Object.entries(localizedCommandMenus)) {
+  await telegram("setMyCommands", {
+    commands: menus.private,
+    scope: { type: "all_private_chats" },
+    language_code: languageCode,
+  });
+  await telegram("setMyCommands", {
+    commands: menus.group,
+    scope: { type: "all_group_chats" },
+    language_code: languageCode,
+  });
+  const localizedAdministratorMenu = [
+    ...new Map([...menus.group, ...menus.admin].map((command) => [command.command, command])).values(),
+  ];
+  await telegram("setMyCommands", {
+    commands: localizedAdministratorMenu,
+    scope: { type: "all_chat_administrators" },
+    language_code: languageCode,
+  });
+}
+console.log("Telegram webhook and localized command menus configured successfully.");
